@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isClientError, rateLimitWait } from "./ggg-rate-limit";
+import { isClientError, rateLimitWait } from "./poe2-cx";
 
 const headers = (values: Record<string, string>) => new Headers(values);
 
