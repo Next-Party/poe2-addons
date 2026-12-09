@@ -7,8 +7,8 @@ import { connectionNames, shownLevel, type Step } from "./campaign";
 /** Uma recompensa permanente no idioma de quem usa. */
 export function rewardText(t: Translator, reward: ZoneReward, locale: EveLocale): string {
   switch (reward.kind) {
-    case "passive":
-      return t("poe2.campRewardPassive", { amount: reward.amount });
+    case "weaponSet":
+      return t("poe2.campRewardWeaponSet", { amount: reward.amount });
     case "spirit":
       return t("poe2.campRewardSpirit", { amount: reward.amount });
     case "ascendancy":
