@@ -12,11 +12,10 @@ import type { EveAddonShortcutsState, EveHost, EveLocale, EveOverlayShortcutsSto
 import { ApiError } from "./host/api";
 import type { PageIdentity } from "./host/connect";
 import { acceleratorKeys, FALLBACK_SHORTCUTS, formatAccelerator, recorderStep, toElectron } from "./host/keys";
+import { DEV_CLIPBOARD_CHANNEL, DEV_ROOM_CHANNEL, DEV_SHORTCUT_CHANNEL } from "./dev-channels";
 import { type AddonPages, isFor, type PageTarget } from "./host/pages";
 
-/** Os canais da lista do `npm run dev` com as páginas abertas. */
-export const DEV_CLIPBOARD_CHANNEL = "poe2-addons-dev:clipboard";
-export const DEV_ROOM_CHANNEL = "poe2-addons-dev:room";
+export { DEV_CLIPBOARD_CHANNEL, DEV_ROOM_CHANNEL, DEV_SHORTCUT_CHANNEL };
 
 const wait = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 150));
 
@@ -64,6 +63,20 @@ const PROVIDERS = { data: [] };
 const PREFERENCES = { data: { modules: [] } };
 
 const listen = () => () => undefined;
+
+/** O atalho `kind` do addon, apertado por um botão do teste do site (ou da lista do `npm run dev`). */
+function devAddonShortcut(kind: string) {
+  return {
+    listen(_accelerators: string[], onPress: () => void, onSupported?: (supported: boolean) => void) {
+      const channel = new BroadcastChannel(DEV_SHORTCUT_CHANNEL);
+      channel.onmessage = (event: MessageEvent<{ kind?: unknown }>) => {
+        if (event.data?.kind === kind) onPress();
+      };
+      onSupported?.(true);
+      return () => channel.close();
+    },
+  };
+}
 
 /** O texto "copiado" pela lista do `npm run dev` chega a quem estiver ouvindo o atalho. */
 function devClipboard() {
@@ -120,7 +133,7 @@ export function createDevHost(): EveHost {
       eveLogFolder: () => null,
       eveMarket: () => ({ listen }),
       eveAlert: () => ({ listen }),
-      addonShortcut: () => ({ listen }),
+      addonShortcut: devAddonShortcut,
       eveScan: () => clipboard,
       eveClients: () => null,
       eveClientsList: async () => null,
