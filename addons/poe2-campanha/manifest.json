@@ -2,8 +2,8 @@
   "id": "poe2-campanha",
   "name": "PoE2: campanha",
   "game": "path-of-exile-2",
-  "description": "O guia de leveling área por área: nível, waypoint, chefes, para onde ir depois e a sua nota de cada lugar. Você avança pelo atalho; sobre o jogo, dá para voltar, procurar outra área e escrever a nota.",
-  "version": "0.1.0",
+  "description": "O guia de leveling na ordem da rota, com os interlúdios: nível, waypoint, chefes, recompensas permanentes, dica e a sua nota de cada lugar. Avançar marca a área como concluída; desmarcar volta a campanha para ela. Um progresso por personagem, com o tempo de cada ato.",
+  "version": "0.2.0",
   "interface": "interface.html",
   "panels": [
     {

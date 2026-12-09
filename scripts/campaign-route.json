@@ -1,0 +1,907 @@
+{
+  "about": "A rota da campanha escrita à mão, lida por scripts/poe2-data.ts. A ordem dos atos 1–4 e as recompensas vêm do guia de leveling e da página de bônus permanentes do Maxroll (0.5.5); os chefes, do poe2db. Os ids em 'unverified' não aparecem nos guias: ficaram como opcionais e no fim do ato. A ordem dentro dos interlúdios segue os ids do RePoE, sem guia.",
+  "gameVersion": "0.5.5",
+  "checked": "2026-12-09",
+  "sources": [
+    "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide",
+    "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign",
+    "https://poe2db.tw/us/Act_1",
+    "https://poe2db.tw/us/Act_2",
+    "https://poe2db.tw/us/Act_3",
+    "https://poe2db.tw/us/Act_4",
+    "https://repoe-fork.github.io/poe2/world_areas.min.json"
+  ],
+  "unverified": [
+    "G1_10",
+    "G3_15",
+    "G4_9_",
+    "G4_14"
+  ],
+  "acts": [
+    {
+      "act": 1,
+      "route": [
+        {
+          "id": "G1_1",
+          "bosses": [
+            "The Bloated Miller"
+          ]
+        },
+        {
+          "id": "G1_town",
+          "tip": {
+            "en": "Claim Renly's quest reward",
+            "pt-BR": "Pegue a recompensa da missão com o Renly",
+            "es": "Recoge la recompensa de la misión de Renly"
+          }
+        },
+        {
+          "id": "G1_2",
+          "rewards": [
+            {
+              "kind": "resist",
+              "element": "cold",
+              "amount": 10
+            }
+          ],
+          "bosses": [
+            "Beira of the Rotten Pack"
+          ],
+          "tip": {
+            "en": "Kill Beira for the buff and activate the waypoint",
+            "pt-BR": "Mate a Beira pela recompensa e ative o waypoint",
+            "es": "Mata a Beira por la recompensa y activa el waypoint"
+          }
+        },
+        {
+          "id": "G1_3",
+          "optional": true,
+          "bosses": [
+            "The Devourer"
+          ]
+        },
+        {
+          "id": "G1_5",
+          "bosses": [
+            "The Rust King"
+          ]
+        },
+        {
+          "id": "G1_4",
+          "bosses": [
+            "The Brambleghast"
+          ],
+          "tip": {
+            "en": "Return the Runed items and use the Tree of Souls after the Red Vale",
+            "pt-BR": "Depois do Red Vale, entregue os itens rúnicos e use a Tree of Souls",
+            "es": "Tras el Red Vale, entrega los objetos rúnicos y usa el Tree of Souls"
+          }
+        },
+        {
+          "id": "G1_6",
+          "bosses": [
+            "The Rotten Druid"
+          ]
+        },
+        {
+          "id": "G1_8",
+          "bosses": [
+            "Draven, the Eternal Praetor"
+          ]
+        },
+        {
+          "id": "G1_9",
+          "bosses": [
+            "Asinia, the Praetor's Consort"
+          ]
+        },
+        {
+          "id": "G1_7",
+          "bosses": [
+            "Lachlann of Endless Lament"
+          ],
+          "tip": {
+            "en": "Clear Mausoleum and Tomb first, then face Lachlann",
+            "pt-BR": "Faça o Mausoléu e a Tumba antes de enfrentar o Lachlann",
+            "es": "Haz el Mausoleo y la Tumba antes de enfrentar a Lachlann"
+          }
+        },
+        {
+          "id": "G1_11",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "The Crowbell"
+          ]
+        },
+        {
+          "id": "G1_12",
+          "optional": true,
+          "rewards": [
+            {
+              "kind": "spirit",
+              "amount": 30
+            }
+          ],
+          "bosses": [
+            "The King in the Mists"
+          ],
+          "tip": {
+            "en": "Cleanse the ritual altars to summon the King in the Mists",
+            "pt-BR": "Purifique os altares do ritual para chamar o King in the Mists",
+            "es": "Purifica los altares del ritual para invocar al King in the Mists"
+          }
+        },
+        {
+          "id": "G1_13_1",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "tip": {
+            "en": "Find Una's Lute and deliver it to Una",
+            "pt-BR": "Ache o alaúde da Una e entregue a ela",
+            "es": "Encuentra el laúd de Una y entrégaselo"
+          }
+        },
+        {
+          "id": "G1_13_2",
+          "bosses": [
+            "The Executioner"
+          ],
+          "tip": {
+            "en": "Kill the Executioner and free Leitis",
+            "pt-BR": "Mate o Executioner e liberte a Leitis",
+            "es": "Mata al Executioner y libera a Leitis"
+          }
+        },
+        {
+          "id": "G1_14"
+        },
+        {
+          "id": "G1_15",
+          "rewards": [
+            {
+              "kind": "life",
+              "amount": 20
+            }
+          ],
+          "bosses": [
+            "Candlemass, the Living Rite",
+            "Count Geonor"
+          ],
+          "tip": {
+            "en": "Kill Candlemass for +20 life before Count Geonor",
+            "pt-BR": "Mate o Candlemass (+20 de vida) antes do Count Geonor",
+            "es": "Mata a Candlemass (+20 de vida) antes del Count Geonor"
+          }
+        },
+        {
+          "id": "G1_10",
+          "optional": true,
+          "bosses": [
+            "The Rotten Druid"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "route": [
+        {
+          "id": "G2_1",
+          "bosses": [
+            "Rathbreaker"
+          ]
+        },
+        {
+          "id": "G2_town",
+          "tip": {
+            "en": "Travel with the Desert Map; the caravan town moves",
+            "pt-BR": "Viaje pelo mapa do deserto: a cidade é a caravana, que anda",
+            "es": "Viaja con el mapa del desierto: la ciudad es la caravana, que se mueve"
+          }
+        },
+        {
+          "id": "G2_10_1"
+        },
+        {
+          "id": "G2_10_2",
+          "bosses": [
+            "Rudja, the Dread Engineer"
+          ],
+          "tip": {
+            "en": "Get your Fire Resistance up before Rudja",
+            "pt-BR": "Suba a resistência a fogo antes da Rudja",
+            "es": "Sube la resistencia al fuego antes de Rudja"
+          }
+        },
+        {
+          "id": "G2_2",
+          "bosses": [
+            "Balbala, the Traitor"
+          ]
+        },
+        {
+          "id": "G2_13",
+          "optional": true,
+          "rewards": [
+            {
+              "kind": "ascendancy",
+              "amount": 2
+            }
+          ],
+          "tip": {
+            "en": "Unlocked by killing Balbala; retry as often as needed",
+            "pt-BR": "Abre ao matar a Balbala; dá para tentar quantas vezes quiser",
+            "es": "Se abre al matar a Balbala; puedes reintentarlo cuantas veces quieras"
+          }
+        },
+        {
+          "id": "G2_4_1",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "Kabala, Constrictor Queen"
+          ]
+        },
+        {
+          "id": "G2_4_2"
+        },
+        {
+          "id": "G2_4_3",
+          "bosses": [
+            "Azarian, the Forsaken Son"
+          ]
+        },
+        {
+          "id": "G2_5_1"
+        },
+        {
+          "id": "G2_5_2",
+          "bosses": [
+            "Ekbab, Ancient Steed"
+          ],
+          "tip": {
+            "en": "Take the Sun Clan Relic to the altar in the Valley of the Titans",
+            "pt-BR": "Leve a relíquia do Sun Clan ao altar do Valley of the Titans",
+            "es": "Lleva la reliquia del Sun Clan al altar del Valley of the Titans"
+          }
+        },
+        {
+          "id": "G2_6",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: +1 Charm Slot buff (Relic Altar, swappable)",
+                "pt-BR": "Escolha: +1 espaço de amuleto (altar da relíquia, dá para trocar)",
+                "es": "Elección: +1 espacio de talismán (altar de la reliquia, intercambiable)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "G2_7",
+          "bosses": [
+            "Zalmarath, the Colossus"
+          ]
+        },
+        {
+          "id": "G2_3",
+          "bosses": [
+            "Jamanra, the Risen King"
+          ],
+          "tip": {
+            "en": "Come back with the Horn of the Vastiri to open the gates",
+            "pt-BR": "Volte com o Horn of the Vastiri para abrir os portões",
+            "es": "Vuelve con el Horn of the Vastiri para abrir las puertas"
+          }
+        },
+        {
+          "id": "G2_8",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "tip": {
+            "en": "Find the Fallen Dekhara's Final Letter and give it to Shambrin",
+            "pt-BR": "Ache a última carta da Dekhara e entregue ao Shambrin",
+            "es": "Encuentra la última carta de Dekhara y entrégasela a Shambrin"
+          }
+        },
+        {
+          "id": "G2_9_1"
+        },
+        {
+          "id": "G2_9_2",
+          "rewards": [
+            {
+              "kind": "resist",
+              "element": "lightning",
+              "amount": 10
+            }
+          ],
+          "bosses": [
+            "Tor Gul, the Defiler"
+          ],
+          "tip": {
+            "en": "Click the Sisters of Garukhan shrine",
+            "pt-BR": "Clique no santuário das Sisters of Garukhan",
+            "es": "Haz clic en el santuario de las Sisters of Garukhan"
+          }
+        },
+        {
+          "id": "G2_11"
+        },
+        {
+          "id": "G2_12",
+          "bosses": [
+            "Jamanra, the Abomination"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 3,
+      "route": [
+        {
+          "id": "G3_1",
+          "bosses": [
+            "Rootdredge"
+          ],
+          "tip": {
+            "en": "Orok Campsite gives a free Jeweller's Orb",
+            "pt-BR": "O acampamento Orok dá um Jeweller's Orb",
+            "es": "El campamento Orok da un Jeweller's Orb"
+          }
+        },
+        {
+          "id": "G3_town"
+        },
+        {
+          "id": "G3_3",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "Mighty Silverfist"
+          ]
+        },
+        {
+          "id": "G3_4",
+          "optional": true,
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Venom Vial choice (permanent, cannot be changed)",
+                "pt-BR": "Escolha do Venom Vial (permanente, não dá para trocar)",
+                "es": "Elección del Venom Vial (permanente, no se puede cambiar)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "G3_2_1"
+        },
+        {
+          "id": "G3_5",
+          "bosses": [
+            "Xyclucian, the Chimera"
+          ],
+          "tip": {
+            "en": "Xyclucian drops the Chimeral Inscribed Ultimatum",
+            "pt-BR": "O Xyclucian deixa o Chimeral Inscribed Ultimatum",
+            "es": "Xyclucian suelta el Chimeral Inscribed Ultimatum"
+          }
+        },
+        {
+          "id": "G3_6_1",
+          "rewards": [
+            {
+              "kind": "resist",
+              "element": "fire",
+              "amount": 10
+            }
+          ],
+          "bosses": [
+            "Blackjaw, the Remnant"
+          ]
+        },
+        {
+          "id": "G3_6_2",
+          "bosses": [
+            "Zicoatl, Warden of the Core"
+          ]
+        },
+        {
+          "id": "G3_2_2",
+          "tip": {
+            "en": "Activate the levers and the waypoint",
+            "pt-BR": "Ative as alavancas e o waypoint",
+            "es": "Activa las palancas y el waypoint"
+          }
+        },
+        {
+          "id": "G3_7",
+          "rewards": [
+            {
+              "kind": "spirit",
+              "amount": 30
+            }
+          ],
+          "bosses": [
+            "Ignagduk, the Bog Witch"
+          ]
+        },
+        {
+          "id": "G3_10_Airlock",
+          "optional": true,
+          "tip": {
+            "en": "Bring the Inscribed Ultimatum to start the Trial of Chaos",
+            "pt-BR": "Traga o Inscribed Ultimatum para abrir o Trial of Chaos",
+            "es": "Trae el Inscribed Ultimatum para abrir el Trial of Chaos"
+          }
+        },
+        {
+          "id": "G3_10",
+          "optional": true,
+          "rewards": [
+            {
+              "kind": "ascendancy",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "G3_8"
+        },
+        {
+          "id": "G3_9",
+          "optional": true,
+          "bosses": [
+            "Mektul, the Forgemaster"
+          ],
+          "tip": {
+            "en": "Mektul is a DPS check; come back after Act 3 if needed",
+            "pt-BR": "O Mektul cobra dano; se precisar, volte depois do Ato 3",
+            "es": "Mektul exige daño; si hace falta, vuelve tras el Acto 3"
+          }
+        },
+        {
+          "id": "G3_11",
+          "bosses": [
+            "The Queen of Filth"
+          ]
+        },
+        {
+          "id": "G3_12",
+          "bosses": [
+            "Ketzuli, High Priest of the Sun"
+          ],
+          "tip": {
+            "en": "Stay in the shade to avoid the stacking burn",
+            "pt-BR": "Fique na sombra para não acumular a queimadura",
+            "es": "Quédate en la sombra para no acumular la quemadura"
+          }
+        },
+        {
+          "id": "G3_14",
+          "bosses": [
+            "Viper Napuatzi"
+          ]
+        },
+        {
+          "id": "G3_15",
+          "optional": true
+        },
+        {
+          "id": "G3_16",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "tip": {
+            "en": "Sacrifice the Heart at the altar",
+            "pt-BR": "Sacrifique o coração no altar",
+            "es": "Sacrifica el corazón en el altar"
+          }
+        },
+        {
+          "id": "G3_17",
+          "bosses": [
+            "Doryani, Royal Thaumaturge"
+          ]
+        }
+      ]
+    },
+    {
+      "act": 4,
+      "route": [
+        {
+          "id": "G4_town",
+          "tip": {
+            "en": "Islands in any order; leave Arastas and Ngakanu for last",
+            "pt-BR": "As ilhas vão em qualquer ordem; deixe Arastas e Ngakanu por último",
+            "es": "Las islas en cualquier orden; deja Arastas y Ngakanu para el final"
+          }
+        },
+        {
+          "id": "G4_2_1",
+          "tip": {
+            "en": "Torn Map Piece here",
+            "pt-BR": "Aqui tem um pedaço do mapa rasgado",
+            "es": "Aquí hay un trozo del mapa roto"
+          }
+        },
+        {
+          "id": "G4_2_2",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "Captain Hartlin",
+            "Omniphobia, Fear Manifest"
+          ],
+          "tip": {
+            "en": "Dark Mists quest: kill Omniphobia for the points",
+            "pt-BR": "Missão Dark Mists: mate a Omniphobia pelos pontos",
+            "es": "Misión Dark Mists: mata a Omniphobia por los puntos"
+          }
+        },
+        {
+          "id": "G4_3_1",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: defence buff (Shark Fin to Kaimana)",
+                "pt-BR": "Escolha: bônus de defesa (barbatana para a Kaimana)",
+                "es": "Elección: bonificación de defensa (aleta para Kaimana)"
+              }
+            }
+          ],
+          "bosses": [
+            "The Great White One"
+          ]
+        },
+        {
+          "id": "G4_3_2",
+          "bosses": [
+            "Diamora, Song of Death"
+          ]
+        },
+        {
+          "id": "G4_1_1",
+          "bosses": [
+            "The Blind Beast"
+          ]
+        },
+        {
+          "id": "G4_1_2",
+          "bosses": [
+            "Krutog, Lord of Kin"
+          ]
+        },
+        {
+          "id": "G4_5_1",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: +30% life or mana flask recovery (swappable)",
+                "pt-BR": "Escolha: +30% de recuperação do frasco de vida ou de mana (dá para trocar)",
+                "es": "Elección: +30% de recuperación del frasco de vida o de maná (intercambiable)"
+              }
+            }
+          ],
+          "tip": {
+            "en": "Goddess of Justice statue",
+            "pt-BR": "Estátua da Goddess of Justice",
+            "es": "Estatua de la Goddess of Justice"
+          }
+        },
+        {
+          "id": "G4_5_2",
+          "bosses": [
+            "The Prisoner"
+          ]
+        },
+        {
+          "id": "G4_7",
+          "optional": true,
+          "bosses": [
+            "Scourge of the Skies"
+          ],
+          "tip": {
+            "en": "Torn Map Piece here",
+            "pt-BR": "Aqui tem um pedaço do mapa rasgado",
+            "es": "Aquí hay un trozo del mapa roto"
+          }
+        },
+        {
+          "id": "G4_13",
+          "optional": true,
+          "tip": {
+            "en": "Opens after returning all four Torn Map Pieces to Makoru",
+            "pt-BR": "Abre depois de entregar os quatro pedaços do mapa ao Makoru",
+            "es": "Se abre al entregar los cuatro trozos del mapa a Makoru"
+          }
+        },
+        {
+          "id": "G4_4_1",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "+5% Maximum Mana",
+                "pt-BR": "+5% de mana máxima",
+                "es": "+5% de maná máximo"
+              }
+            }
+          ],
+          "tip": {
+            "en": "Pay respects at the Silent Hall",
+            "pt-BR": "Preste homenagem no Silent Hall",
+            "es": "Presenta tus respetos en el Silent Hall"
+          }
+        },
+        {
+          "id": "G4_4_2",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: +5 Dexterity or +5% Lightning Resistance",
+                "pt-BR": "Escolha: +5 de Destreza ou +5% de resistência a raio",
+                "es": "Elección: +5 de Destreza o +5% de resistencia al rayo"
+              }
+            },
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: +5 Intelligence or +5% Cold Resistance",
+                "pt-BR": "Escolha: +5 de Inteligência ou +5% de resistência a frio",
+                "es": "Elección: +5 de Inteligencia o +5% de resistencia al frío"
+              }
+            },
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: +5 Strength or +5% Fire Resistance",
+                "pt-BR": "Escolha: +5 de Força ou +5% de resistência a fogo",
+                "es": "Elección: +5 de Fuerza o +5% de resistencia al fuego"
+              }
+            }
+          ],
+          "bosses": [
+            "Yama the White"
+          ],
+          "tip": {
+            "en": "Three ancestor tests, each a permanent tattoo choice",
+            "pt-BR": "Três provas dos ancestrais, cada uma com uma tatuagem permanente à escolha",
+            "es": "Tres pruebas de los ancestros, cada una con un tatuaje permanente a elegir"
+          }
+        },
+        {
+          "id": "G4_4_3",
+          "optional": true,
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "tip": {
+            "en": "After Yama, speak to Hinekora",
+            "pt-BR": "Depois do Yama, fale com a Hinekora",
+            "es": "Tras Yama, habla con Hinekora"
+          }
+        },
+        {
+          "id": "G4_8a",
+          "bosses": [
+            "Torvian, Hand of the Saviour"
+          ]
+        },
+        {
+          "id": "G4_10",
+          "bosses": [
+            "Benedictus, First Herald of Utopia"
+          ]
+        },
+        {
+          "id": "G4_11_1a"
+        },
+        {
+          "id": "G4_11_2",
+          "bosses": [
+            "Tavakai, the Chieftain"
+          ],
+          "tip": {
+            "en": "Then return to Kingsmarch and speak to the Hooded One",
+            "pt-BR": "Depois volte a Kingsmarch e fale com o Hooded One",
+            "es": "Luego vuelve a Kingsmarch y habla con el Hooded One"
+          }
+        },
+        {
+          "id": "G4_9_",
+          "optional": true
+        },
+        {
+          "id": "G4_14",
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "interludes": [
+    {
+      "interlude": 1,
+      "name": "The Curse of Holten",
+      "route": [
+        {
+          "id": "P1_Town"
+        },
+        {
+          "id": "P1_1"
+        },
+        {
+          "id": "P1_2"
+        },
+        {
+          "id": "P1_3"
+        },
+        {
+          "id": "P1_4"
+        },
+        {
+          "id": "P1_5",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "Oswin, the Dread Warden"
+          ]
+        },
+        {
+          "id": "P1_6"
+        }
+      ]
+    },
+    {
+      "interlude": 2,
+      "name": "The Stolen Barya",
+      "route": [
+        {
+          "id": "P2_Town",
+          "tip": {
+            "en": "Clearing the Way: kill Akthi and Anundr, then talk to Risu (+2 Passive Skill Points)",
+            "pt-BR": "Clearing the Way: mate Akthi e Anundr e fale com a Risu (+2 pontos de passiva)",
+            "es": "Clearing the Way: mata a Akthi y Anundr y habla con Risu (+2 puntos de pasiva)"
+          }
+        },
+        {
+          "id": "P2_1",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "+5% Maximum Life",
+                "pt-BR": "+5% de vida máxima",
+                "es": "+5% de vida máxima"
+              }
+            }
+          ],
+          "tip": {
+            "en": "Molten One's Gift at the Molten Shrine",
+            "pt-BR": "Molten One's Gift no Molten Shrine",
+            "es": "Molten One's Gift en el Molten Shrine"
+          }
+        },
+        {
+          "id": "P2_2"
+        },
+        {
+          "id": "P2_3"
+        },
+        {
+          "id": "P2_5"
+        },
+        {
+          "id": "P2_6",
+          "rewards": [
+            {
+              "kind": "other",
+              "text": {
+                "en": "Choice: Seven Pillars buff (swappable)",
+                "pt-BR": "Escolha: bônus dos Seven Pillars (dá para trocar)",
+                "es": "Elección: bonificación de los Seven Pillars (intercambiable)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "P2_7"
+        }
+      ]
+    },
+    {
+      "interlude": 3,
+      "name": "Doryani's Contingency",
+      "route": [
+        {
+          "id": "P3_Town"
+        },
+        {
+          "id": "P3_1"
+        },
+        {
+          "id": "P3_2",
+          "rewards": [
+            {
+              "kind": "spirit",
+              "amount": 40
+            }
+          ],
+          "bosses": [
+            "Lythara, the Wayward Spear"
+          ]
+        },
+        {
+          "id": "P3_3"
+        },
+        {
+          "id": "P3_4",
+          "rewards": [
+            {
+              "kind": "passive",
+              "amount": 2
+            }
+          ],
+          "bosses": [
+            "The Abominable Yeti"
+          ]
+        },
+        {
+          "id": "P3_5"
+        },
+        {
+          "id": "P3_6"
+        },
+        {
+          "id": "P3_7",
+          "tip": {
+            "en": "Siege of Oriath: talk to the Hooded One after the Interludes (+2 Passive Skill Points)",
+            "pt-BR": "Siege of Oriath: fale com o Hooded One depois dos Interlúdios (+2 pontos de passiva)",
+            "es": "Siege of Oriath: habla con el Hooded One tras los Interludios (+2 puntos de pasiva)"
+          }
+        }
+      ]
+    }
+  ]
+}
