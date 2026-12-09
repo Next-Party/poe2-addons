@@ -26,7 +26,8 @@ export interface ItemsFile {
 
 /** Uma recompensa permanente do personagem, que a interface escreve no idioma de quem usa. */
 export type ZoneReward =
-  | { kind: "passive" | "spirit" | "ascendancy" | "life" | "mana"; amount: number }
+  /** weaponSet: os pontos das missões (livros), que são de passiva do conjunto de armas. */
+  | { kind: "weaponSet" | "spirit" | "ascendancy" | "life" | "mana"; amount: number }
   | { kind: "resist"; element: "fire" | "cold" | "lightning" | "chaos" | "elemental"; amount: number }
   /** Escolhas e o que não cabe nos tipos acima, já escrito em cada idioma. */
   | { kind: "other"; text: Partial<Record<"pt-BR" | "en" | "es", string>> };

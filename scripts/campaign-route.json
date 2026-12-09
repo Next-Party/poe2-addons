@@ -1,5 +1,5 @@
 {
-  "about": "A rota da campanha escrita à mão, lida por scripts/poe2-data.ts. A ordem dos atos 1–4 e as recompensas vêm do guia de leveling e da página de bônus permanentes do Maxroll (0.5.5); os chefes, do poe2db. Os ids em 'unverified' não aparecem nos guias: ficaram como opcionais e no fim do ato. A ordem dentro dos interlúdios segue os ids do RePoE, sem guia.",
+  "about": "A rota da campanha escrita à mão, lida por scripts/poe2-data.ts. A ordem dos atos 1–4 e as recompensas vêm do guia de leveling e da página de bônus permanentes do Maxroll (0.5.5); os chefes, do poe2db. Conferida em 09/12 com um segundo guia da 0.5.5: os pontos das missões são de passiva do conjunto de armas, e as áreas com recompensa permanente ficam na rota principal. Os ids em 'unverified' não aparecem em nenhum dos guias: ficaram como opcionais e no fim do ato. Os interlúdios podem ser feitos em qualquer ordem; aqui seguem a numeração do jogo.",
   "gameVersion": "0.5.5",
   "checked": "2026-12-09",
   "sources": [
@@ -110,7 +110,7 @@
           "id": "G1_11",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -120,7 +120,6 @@
         },
         {
           "id": "G1_12",
-          "optional": true,
           "rewards": [
             {
               "kind": "spirit",
@@ -140,7 +139,7 @@
           "id": "G1_13_1",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -230,7 +229,6 @@
         },
         {
           "id": "G2_13",
-          "optional": true,
           "rewards": [
             {
               "kind": "ascendancy",
@@ -247,7 +245,7 @@
           "id": "G2_4_1",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -312,7 +310,7 @@
           "id": "G2_8",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -375,7 +373,7 @@
           "id": "G3_3",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -385,7 +383,6 @@
         },
         {
           "id": "G3_4",
-          "optional": true,
           "rewards": [
             {
               "kind": "other",
@@ -452,7 +449,6 @@
         },
         {
           "id": "G3_10_Airlock",
-          "optional": true,
           "tip": {
             "en": "Bring the Inscribed Ultimatum to start the Trial of Chaos",
             "pt-BR": "Traga o Inscribed Ultimatum para abrir o Trial of Chaos",
@@ -461,7 +457,6 @@
         },
         {
           "id": "G3_10",
-          "optional": true,
           "rewards": [
             {
               "kind": "ascendancy",
@@ -515,7 +510,7 @@
           "id": "G3_16",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -556,7 +551,7 @@
           "id": "G4_2_2",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -706,10 +701,9 @@
         },
         {
           "id": "G4_4_3",
-          "optional": true,
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -762,7 +756,12 @@
       "name": "The Curse of Holten",
       "route": [
         {
-          "id": "P1_Town"
+          "id": "P1_Town",
+          "tip": {
+            "en": "The three interludes can be played in any order; resistances drop as you enter",
+            "pt-BR": "Os três interlúdios podem ser feitos em qualquer ordem; as resistências caem ao entrar",
+            "es": "Los tres interludios se pueden hacer en cualquier orden; las resistencias bajan al entrar"
+          }
         },
         {
           "id": "P1_1"
@@ -780,7 +779,7 @@
           "id": "P1_5",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -798,16 +797,15 @@
       "name": "The Stolen Barya",
       "route": [
         {
-          "id": "P2_Town",
-          "tip": {
-            "en": "Clearing the Way: kill Akthi and Anundr, then talk to Risu (+2 Passive Skill Points)",
-            "pt-BR": "Clearing the Way: mate Akthi e Anundr e fale com a Risu (+2 pontos de passiva)",
-            "es": "Clearing the Way: mata a Akthi y Anundr y habla con Risu (+2 puntos de pasiva)"
-          }
+          "id": "P2_Town"
         },
         {
           "id": "P2_1",
           "rewards": [
+            {
+              "kind": "weaponSet",
+              "amount": 2
+            },
             {
               "kind": "other",
               "text": {
@@ -818,9 +816,9 @@
             }
           ],
           "tip": {
-            "en": "Molten One's Gift at the Molten Shrine",
-            "pt-BR": "Molten One's Gift no Molten Shrine",
-            "es": "Molten One's Gift en el Molten Shrine"
+            "en": "Clearing the Way: defeat Akthi and Anundr, then speak to Risu. Molten One's Gift is in the Molten Shrine",
+            "pt-BR": "Clearing the Way: derrote Akthi e Anundr e fale com a Risu. O Molten One's Gift fica no Molten Shrine",
+            "es": "Clearing the Way: derrota a Akthi y Anundr y habla con Risu. El Molten One's Gift está en el Molten Shrine"
           }
         },
         {
@@ -879,7 +877,7 @@
           "id": "P3_4",
           "rewards": [
             {
-              "kind": "passive",
+              "kind": "weaponSet",
               "amount": 2
             }
           ],
@@ -896,9 +894,9 @@
         {
           "id": "P3_7",
           "tip": {
-            "en": "Siege of Oriath: talk to the Hooded One after the Interludes (+2 Passive Skill Points)",
-            "pt-BR": "Siege of Oriath: fale com o Hooded One depois dos Interlúdios (+2 pontos de passiva)",
-            "es": "Siege of Oriath: habla con el Hooded One tras los Interludios (+2 puntos de pasiva)"
+            "en": "Siege of Oriath: talk to the Hooded One after the Interludes (+2 Weapon Set Passive Skill Points)",
+            "pt-BR": "Siege of Oriath: fale com o Hooded One depois dos Interlúdios (+2 pontos de passiva do conjunto de armas)",
+            "es": "Siege of Oriath: habla con el Hooded One tras los Interludios (+2 puntos de pasiva del conjunto de armas)"
           }
         }
       ]
