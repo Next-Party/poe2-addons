@@ -15,6 +15,12 @@ export interface CxMarket {
   league: string;
   market_pair: [string, string] | string[];
   volume_traded: Record<string, number>;
+  /** O menor e o maior estoque à venda de cada lado na hora. */
+  lowest_stock?: Record<string, number>;
+  highest_stock?: Record<string, number>;
+  /** A menor e a maior taxa da hora, como "tanto de a por tanto de b" (0 sem troca). */
+  lowest_ratio?: Record<string, number>;
+  highest_ratio?: Record<string, number>;
 }
 
 export interface CxHourResponse {
@@ -26,10 +32,18 @@ export interface CxHourResponse {
 export interface CxPrice {
   ex: number;
   vol: number;
+  /** A taxa mais baixa e a mais alta da hora, em Exalted, pelos pares com item de valor conhecido. */
+  lo?: number;
+  hi?: number;
+  /** O estoque do item à venda a hora toda (o menor da hora), no par contra a moeda de referência. */
+  stock?: number;
 }
 
 /** Os valores de uma hora, por liga e por item. */
 export type CxHour = Record<string, Record<string, CxPrice>>;
+
+/** As moedas contra as quais a faixa e o estoque de um item são lidos, na ordem de preferência. */
+const REFERENCES = [EXALTED, DIVINE, CHAOS];
 
 /** Quantas voltas o cálculo dá: cada volta precifica quem só foi trocado por itens precificados na anterior. */
 const MAX_PASSES = 4;
@@ -86,10 +100,45 @@ function priceLeague(markets: readonly CxMarket[]): Record<string, CxPrice> {
     for (const [item, { log, weight }] of sums) known.set(item, Math.exp(log / weight));
   }
 
+  // A faixa e o estoque da hora saem de um par só: o do item contra a moeda de referência (Exalted, senão Divine,
+  // senão Chaos), com troca na hora. Somar os pares mistura quem vende o item com quem paga em item (o Divine aparece
+  // em centenas de pares como pagamento), e pares raros trazem taxas absurdas.
+  const span = new Map<string, { lo: number; hi: number; stock?: number }>();
+  for (const reference of REFERENCES) {
+    const referencePrice = known.get(reference);
+    if (referencePrice === undefined) continue;
+    for (const market of markets) {
+      const [a, b] = market.market_pair;
+      if (!a || !b || (a !== reference && b !== reference)) continue;
+      const item = a === reference ? b : a;
+      if (item === EXALTED || span.has(item)) continue;
+      if (!((market.volume_traded[item] ?? 0) > 0) || !((market.volume_traded[reference] ?? 0) > 0)) continue;
+      const rates = [market.lowest_ratio, market.highest_ratio]
+        .map((ratios) => {
+          const ri = ratios?.[item] ?? 0;
+          const rr = ratios?.[reference] ?? 0;
+          // ri do item por rr da referência: o item vale rr/ri da referência.
+          return ri > 0 && rr > 0 ? (rr / ri) * referencePrice : null;
+        })
+        .filter((value): value is number => value !== null && Number.isFinite(value) && value > 0);
+      if (rates.length === 0) continue;
+      const stock = market.lowest_stock?.[item];
+      span.set(item, { lo: Math.min(...rates), hi: Math.max(...rates), ...(stock && stock > 0 ? { stock } : {}) });
+    }
+  }
+
   const prices: Record<string, CxPrice> = {};
   for (const [item, ex] of known) {
     const vol = volume.get(item) ?? 0;
-    if (vol > 0 && Number.isFinite(ex) && ex > 0) prices[item] = { ex, vol };
+    if (!(vol > 0) || !Number.isFinite(ex) || !(ex > 0)) continue;
+    const price: CxPrice = { ex, vol };
+    const range = span.get(item);
+    if (range) {
+      price.lo = range.lo;
+      price.hi = range.hi;
+      if (range.stock) price.stock = range.stock;
+    }
+    prices[item] = price;
   }
   return prices;
 }
@@ -115,12 +164,23 @@ export interface CxItemSummary {
   hist: (number | null)[];
   /** Os últimos 7 dias (média do dia pesada pelo volume), do mais antigo ao mais novo. */
   week: (number | null)[];
+  /** A taxa mais baixa e a mais alta da hora mais recente com troca, em Exalted; sem: sem taxa ou larga demais. */
+  lo?: number;
+  hi?: number;
+  /** O estoque à venda na hora mais recente com troca. */
+  stock?: number;
 }
+
+/** Abaixo disso trocado em 24 horas, o valor é de poucas trocas e pode enganar. */
+export const THIN_VOLUME = 20;
 
 const HOUR = 3600;
 
 /** Arredonda para guardar menos: 4 algarismos significativos bastam para preço. */
 const round = (value: number) => Number(value.toPrecision(4));
+
+/** Acima disso (o maior sobre o menor), a faixa da hora não é mostrada. */
+const MAX_SPREAD = 3;
 
 /** Quantas horas entram no valor atual: uma hora sozinha oscila demais (na Standard, o Divine vai de 850 a 2400). */
 const RECENT_HOURS = 6;
@@ -172,7 +232,23 @@ export function summarizeLeague(league: string, hours: ReadonlyMap<number, CxHou
     const current = mean(id, latest - (RECENT_HOURS - 1) * HOUR, latest) ?? lastDay;
     if (current === null) continue;
     const before = mean(id, latest - (24 + RECENT_HOURS - 1) * HOUR, latest - 24 * HOUR);
-    items[id] = { ex: round(current), vol24: Math.round(vol24), change24: before ? round(current / before - 1) : null, hist, week };
+    const item: CxItemSummary = { ex: round(current), vol24: Math.round(vol24), change24: before ? round(current / before - 1) : null, hist, week };
+    // A faixa e o estoque da hora mais recente com troca do item (nas últimas 6). A API só dá a menor e a maior taxa
+    // da hora, e uma ordem avulsa a preço absurdo já estica a faixa: larga demais, ela engana mais do que ajuda.
+    for (let hour = latest; hour > latest - RECENT_HOURS * HOUR; hour -= HOUR) {
+      const price = at(hour)?.[id];
+      if (!price) continue;
+      // E longe do valor mostrado (a média das 6 horas), o mercado mudou de uma hora para outra: a faixa contradiria o
+      // número ao lado dela.
+      const near = price.lo !== undefined && price.hi !== undefined && current >= price.lo / 2 && current <= price.hi * 2;
+      if (near && price.hi! <= price.lo! * MAX_SPREAD) {
+        item.lo = round(price.lo!);
+        item.hi = round(price.hi!);
+      }
+      if (price.stock) item.stock = price.stock;
+      break;
+    }
+    items[id] = item;
   }
 
   return {

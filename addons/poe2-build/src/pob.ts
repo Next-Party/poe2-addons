@@ -1,3 +1,5 @@
+import { decodeTreeCode } from "./tree-data";
+
 /**
  * O código de build do Path of Building (o texto que o PoB copia em "Share"): o XML da build comprimido (zlib) e escrito
  * em base64 com "-" e "_". Daqui sai um resumo pequeno (classe, nível, gemas, itens por espaço, números principais), que
@@ -38,6 +40,8 @@ export interface BuildSummary {
   stats: Record<string, number>;
   /** Pontos de passiva alocados. */
   nodes: number;
+  /** O código do link da árvore oficial (tree-data.ts), quando a classe está na árvore. */
+  tree?: string;
 }
 
 /** Os números do PoB que a tela mostra, na ordem. */
@@ -219,6 +223,7 @@ export function readParty(payload: string): PartyMessage | null {
       })),
       stats,
       nodes: typeof build.nodes === "number" ? Math.round(build.nodes) : 0,
+      ...(typeof build.tree === "string" && decodeTreeCode(build.tree) ? { tree: build.tree } : {}),
     },
   };
 }

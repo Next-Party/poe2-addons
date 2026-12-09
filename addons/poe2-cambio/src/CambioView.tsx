@@ -1,7 +1,7 @@
 import { Change, LeaguePicker, Price, Sparkline, useAmountFormat } from "@shared/components/Poe2Bits";
 import { type MessageKey, useT } from "@shared/i18n";
 import { dateTimeFormat } from "@shared/i18n/intl";
-import { CHAOS, DIVINE, EXALTED } from "@shared/lib/poe2-cx";
+import { CHAOS, DIVINE, EXALTED, THIN_VOLUME } from "@shared/lib/poe2-cx";
 import { useItemNames, useLeague, useLeagueFile } from "@shared/lib/poe2-data";
 import { Spinner } from "@shared/ui/Spinner";
 import clsx from "clsx";
@@ -140,7 +140,12 @@ function CambioTable({ rows, divine, selected, onSelect }: { rows: readonly CxRo
               </td>
               <td className="px-3 py-1.5 text-right text-ink-100">
                 {/* O próprio Divine vai em Exalted ("1 div" não diz nada). */}
-                <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} />
+                <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} className={clsx(row.vol24 < THIN_VOLUME && "text-ink-400")} />
+                {row.vol24 < THIN_VOLUME ? (
+                  <span className="ml-1 text-[10px] text-warning-400" title={t("poe2tools.cxThin")}>
+                    {t("poe2tools.cxThinShort")}
+                  </span>
+                ) : null}
               </td>
               <td className="px-3 py-1.5 text-right">
                 <Change value={row.change24} />
@@ -184,6 +189,13 @@ export function CambioDetail({ row, byId, divine }: { row: CxRow; byId: Readonly
         <span className="mt-1 text-xs text-ink-400">{t("poe2.cxLastWeek")}</span>
         <Sparkline values={row.week} width={280} height={40} label={t("poe2.cxWeekLabel", { name: row.name })} />
         <span className="text-xs text-ink-500">{t("poe2.cxTradedDay", { count: format(row.vol24) })}</span>
+        {row.lo !== undefined && row.hi !== undefined && row.lo !== row.hi ? (
+          <span className="text-xs text-ink-400">
+            {t("poe2tools.cxRange")} <Price ex={row.lo} divine={row.id === DIVINE ? null : divine} /> – <Price ex={row.hi} divine={row.id === DIVINE ? null : divine} />
+          </span>
+        ) : null}
+        {row.stock ? <span className="text-xs text-ink-400">{t("poe2tools.cxStock", { count: format(row.stock) })}</span> : null}
+        {row.vol24 < THIN_VOLUME ? <span className="text-xs text-warning-400">{t("poe2tools.cxThin")}</span> : null}
       </div>
       <div className="flex flex-col gap-2 border-t border-line pt-3">
         <label className="flex items-center gap-2 text-xs text-ink-400">

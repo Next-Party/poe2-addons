@@ -12,7 +12,8 @@
     "poe2-cambio",
     "poe2-item",
     "poe2-build",
-    "poe2-campanha"
+    "poe2-campanha",
+    "poe2-filtro"
   ],
   "code": "https://github.com/Next-Party/poe2-addons/tree/main/addons/{id}",
   "notice": "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."

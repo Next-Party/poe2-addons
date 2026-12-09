@@ -1,0 +1,17 @@
+{
+  "id": "poe2-filtro",
+  "name": "PoE2: filtro da party",
+  "game": "path-of-exile-2",
+  "description": "Destaques de loot combinados com quem está na mesma sala de voz (o que a party está caçando), mais as suas regras de mostrar e esconder, por cima do filtro que você já usa. Baixe o .filter e escolha no jogo.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [],
+  "background": "background.html",
+  "permissions": [],
+  "theme": "poe2",
+  "access": [
+    "O seu filtro e as suas regras ficam neste PC.",
+    "Só os destaques (nomes de base, cor e som) vão para quem está na mesma sala de voz.",
+    "O arquivo .filter é baixado pelo navegador; nada é escrito na pasta do jogo sem você."
+  ]
+}

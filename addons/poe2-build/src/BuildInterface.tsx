@@ -2,11 +2,21 @@ import { GggNotice } from "@shared/components/Poe2Bits";
 import { useT } from "@shared/i18n";
 import { useFromBackground } from "@shared/lib/page-messages";
 import { Button } from "@shared/ui/Button";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMyBuild } from "./build-store";
+import { BuildTreeTools } from "./BuildTreeTools";
 import { BuildHeadline, BuildView } from "./BuildView";
 import { PARTY_STATE, type PartyState } from "./BuildWatch";
 import { type BuildSummary, decodePobCode, parsePob } from "./pob";
+import { encodeTreeCode, readPobTree, type TreeFile } from "./tree-data";
+import { useTreeFile } from "./TreeView";
+
+/** O resumo com o código da árvore oficial, quando a árvore carregou e a classe existe nela. */
+function withTree(build: BuildSummary, xml: string, file: TreeFile | undefined): BuildSummary {
+  const pob = file ? readPobTree(xml) : null;
+  const tree = pob && file ? encodeTreeCode(pob, file) : null;
+  return tree ? { ...build, tree } : build;
+}
 
 /**
  * A interface da build da party: a pessoa cola o código do Path of Building, confere o resumo e usa; quem está na mesma
@@ -21,12 +31,29 @@ export function BuildInterface() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const treeFile = useTreeFile();
+
+  // A build guardada antes da árvore existir ganha o código da árvore uma vez, quando a árvore carrega.
+  const backfilled = useRef(false);
+  useEffect(() => {
+    if (backfilled.current || !mine || mine.build.tree || !treeFile.data) return;
+    backfilled.current = true;
+    const data = treeFile.data;
+    void decodePobCode(mine.code)
+      .then((xml) => {
+        const build = withTree(mine.build, xml, data);
+        if (build.tree) save({ ...mine, build });
+      })
+      .catch(() => undefined);
+  }, [mine, treeFile.data, save]);
 
   async function read() {
     setBusy(true);
     setError(false);
     try {
-      setPreview(parsePob(await decodePobCode(code)));
+      const xml = await decodePobCode(code);
+      const file = treeFile.data ?? (await treeFile.refetch()).data;
+      setPreview(withTree(parsePob(xml), xml, file));
     } catch {
       setPreview(null);
       setError(true);
@@ -57,6 +84,7 @@ export function BuildInterface() {
           {mine ? (
             <div className="flex flex-col gap-3 rounded-panel bg-base-900 p-4 ring-1 ring-line">
               <BuildView build={mine.build} />
+              <BuildTreeTools tree={mine.build.tree} pobCode={mine.code} />
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => void navigator.clipboard?.writeText(mine.code)}>
                   {t("poe2.buildCopyCode")}
@@ -92,6 +120,7 @@ export function BuildInterface() {
           {preview ? (
             <div className="flex flex-col gap-3 rounded-panel bg-base-900 p-4 ring-1 ring-accent-500">
               <BuildView build={preview} />
+              <BuildTreeTools tree={preview.tree} />
               <div>
                 <Button size="sm" onClick={use}>
                   {t("poe2.buildUse")}
@@ -122,6 +151,9 @@ export function BuildInterface() {
                 {open === member.userId && member.build ? (
                   <div className="border-t border-line px-4 py-3">
                     <BuildView build={member.build} />
+                    <div className="mt-3">
+                      <BuildTreeTools tree={member.build.tree} />
+                    </div>
                   </div>
                 ) : null}
               </li>
