@@ -1,0 +1,19 @@
+{
+  "module": "poe2",
+  "game": "path-of-exile-2",
+  "name": "Path of Exile 2",
+  "windows": [
+    {
+      "exe": "^pathofexile.*\\.exe$",
+      "title": "^Path of Exile 2(\\s|$)"
+    }
+  ],
+  "addons": [
+    "poe2-cambio",
+    "poe2-item",
+    "poe2-build",
+    "poe2-campanha"
+  ],
+  "code": "https://github.com/Next-Party/poe2-addons/tree/main/addons/{id}",
+  "notice": "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+}

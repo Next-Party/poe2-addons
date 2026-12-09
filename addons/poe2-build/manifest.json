@@ -29,5 +29,10 @@
   "permissions": [
     "overlay"
   ],
-  "theme": "poe2"
+  "theme": "poe2",
+  "access": [
+    "O código do Path of Building fica neste PC.",
+    "Só um resumo da build vai para quem está na mesma sala de voz.",
+    "Um painel sobre o jogo."
+  ]
 }

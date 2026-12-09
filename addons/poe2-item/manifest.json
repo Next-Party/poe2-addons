@@ -43,5 +43,13 @@
       },
       "default": "Ctrl+Alt+KeyD"
     }
+  ],
+  "access": [
+    "A área de transferência, só quando você aperta o atalho, depois de copiar o item no jogo com Ctrl+C.",
+    "Nunca manda teclas para o jogo.",
+    "A lista de perigos e o histórico ficam neste PC.",
+    "A busca de equipamento abre o site oficial no navegador.",
+    "Um atalho de teclado para consultar o item copiado.",
+    "Um painel sobre o jogo."
   ]
 }

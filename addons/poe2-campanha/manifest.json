@@ -60,5 +60,11 @@
       },
       "default": "Ctrl+Alt+KeyG"
     }
+  ],
+  "access": [
+    "As zonas vêm de dados públicos do jogo.",
+    "A etapa e as anotações ficam neste PC.",
+    "Atalhos de teclado para avançar, voltar e editar a campanha sobre o jogo.",
+    "Um painel sobre o jogo."
   ]
 }
