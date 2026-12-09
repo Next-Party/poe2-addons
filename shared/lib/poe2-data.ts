@@ -24,6 +24,13 @@ export interface ItemsFile {
   items: Record<string, [string, string]>;
 }
 
+/** Uma recompensa permanente do personagem, que a interface escreve no idioma de quem usa. */
+export type ZoneReward =
+  | { kind: "passive" | "spirit" | "ascendancy" | "life" | "mana"; amount: number }
+  | { kind: "resist"; element: "fire" | "cold" | "lightning" | "chaos" | "elemental"; amount: number }
+  /** Escolhas e o que não cabe nos tipos acima, já escrito em cada idioma. */
+  | { kind: "other"; text: Partial<Record<"pt-BR" | "en" | "es", string>> };
+
 export interface Zone {
   id: string;
   name: string;
@@ -32,11 +39,19 @@ export interface Zone {
   waypoint: boolean;
   bosses: number;
   connections: string[];
+  /** Fora da história: dá para pular (vem da rota escrita à mão em scripts/campaign-route.json). */
+  optional?: boolean;
+  rewards?: ZoneReward[];
+  /** O nome de cada chefe, quando a rota traz. */
+  bossNames?: string[];
+  /** Uma dica curta de rota, por idioma. */
+  tip?: Partial<Record<"pt-BR" | "en" | "es", string>>;
 }
 
 export interface ZonesFile {
   source: { from: string; gameVersion: string };
-  acts: { act: number; zones: Zone[] }[];
+  /** Os atos e, depois deles, os interlúdios (com `interlude`, numerados em seguida ao último ato). */
+  acts: { act: number; interlude?: number; zones: Zone[] }[];
 }
 
 export const useItemNames = () => useQuery({ queryKey: ["poe2", "items"], queryFn: () => getJson<ItemsFile>("items.json"), staleTime: Infinity });

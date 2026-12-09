@@ -1,12 +1,13 @@
 /*
   Os dados do jogo que os addons usam, em public/data (rode com: npm run data):
   - items.json: o nome e a classe de cada item que pode aparecer no câmbio, pelo id que a API do câmbio usa;
-  - zones.json: as áreas da campanha por ato, com o nível, a cidade, o waypoint, os chefes e as ligações.
+  - zones.json: as áreas da campanha e dos interlúdios na ordem da rota (scripts/campaign-route.json), com o nível, a
+    cidade, o waypoint, os chefes, as ligações e, da rota, o que é opcional, as recompensas, os chefes e uma dica.
 
   A fonte é o RePoE (github.com/repoe-fork/repoe-fork), projeto da comunidade que publica os dados do PoE2 em JSON.
   Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes e dados são da Grinding Gear Games.
 */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const SOURCE = "https://repoe-fork.github.io/poe2";
@@ -70,11 +71,30 @@ for (const [id, item] of Object.entries(bases)) {
 }
 
 const areas = await get<Record<string, WorldArea>>("world_areas.min.json");
-// As áreas da campanha têm o id G<ato>_…; as que dizem [DNT] não estão no jogo.
-const campaign = Object.values(areas).filter((area) => /^G\d+_/.test(area.id) && !/WorldMap$/.test(area.id) && !area.name.includes("[DNT") && area.area_level > 0);
+// As áreas da campanha têm o id G<ato>_… e as dos interlúdios P<n>_…; as que dizem [DNT] não estão no jogo.
+const playable = (area: WorldArea) => !/WorldMap$/.test(area.id) && !area.name.includes("[DNT") && area.area_level > 0;
+const campaign = Object.values(areas).filter((area) => /^G\d+_/.test(area.id) && playable(area));
+
 /**
- * A cidade tem nível alto nos dados, mas a pessoa chega a ela cedo: entra logo depois da primeira área do ato que leva a
- * ela, ou na frente se ela liga ao ato anterior (no ato 4, chega-se a Kingsmarch vindo do 3).
+ * A rota escrita à mão (scripts/campaign-route.json): a ordem que se faz a campanha, o que é opcional, as recompensas
+ * permanentes, os chefes e uma dica. Os dados do jogo dão só o nível, que não é a ordem da rota.
+ */
+interface RouteEntry {
+  id: string;
+  optional?: boolean;
+  rewards?: unknown[];
+  bosses?: string[];
+  tip?: Record<string, string>;
+}
+interface RouteFile {
+  acts: { act: number; route: RouteEntry[] }[];
+  interludes: { interlude: number; route: RouteEntry[] }[];
+}
+const route = JSON.parse(readFileSync(join(import.meta.dirname, "campaign-route.json"), "utf8")) as RouteFile;
+
+/**
+ * Sem rota para uma área (área nova num patch): a ordem por nível, com a cidade logo depois da primeira área do ato que
+ * leva a ela, ou na frente se ela liga ao ato anterior. Avisa no console para a rota ser completada.
  */
 function placeTown(zones: WorldArea[]): WorldArea[] {
   const town = zones.find((area) => area.is_town);
@@ -86,28 +106,62 @@ function placeTown(zones: WorldArea[]): WorldArea[] {
   return after < 0 ? zones : [...rest.slice(0, after + 1), town, ...rest.slice(after + 1)];
 }
 
-const acts = [...new Set(campaign.map((area) => area.act))]
-  .sort((a, b) => a - b)
-  .map((act) => ({
-    act,
-    zones: placeTown(
-      campaign
-        .filter((area) => area.act === act)
-        .sort((a, b) => a.area_level - b.area_level || Number(b.has_waypoint) - Number(a.has_waypoint) || a.id.localeCompare(b.id))
-        // A mesma área aparece em mais de uma versão (antes e depois de uma missão): fica a primeira, com waypoint.
-        .filter((area, index, list) => list.findIndex((other) => other.name === area.name) === index),
-    ).map((area) => ({
-      id: area.id,
-      name: area.name,
-      level: area.area_level,
-      town: area.is_town,
-      waypoint: area.has_waypoint,
-      bosses: area.bosses?.length ?? 0,
-      connections: [...new Set((area.connections ?? []).filter((id) => /^G\d+_/.test(id) && id !== area.id))],
-    })),
-  }));
+const byLevel = (list: WorldArea[]) =>
+  placeTown(
+    [...list]
+      .sort((a, b) => a.area_level - b.area_level || Number(b.has_waypoint) - Number(a.has_waypoint) || a.id.localeCompare(b.id))
+      // A mesma área aparece em mais de uma versão (antes e depois de uma missão): fica a primeira, com waypoint.
+      .filter((area, index, all) => all.findIndex((other) => other.name === area.name) === index),
+  );
+
+/** As áreas na ordem da rota; as que a rota não cita vão no fim, pela ordem de nível. */
+function ordered(list: WorldArea[], entries: RouteEntry[], label: string): { area: WorldArea; entry?: RouteEntry }[] {
+  const byId = new Map(list.map((area) => [area.id, area]));
+  const inRoute = entries.filter((entry) => byId.has(entry.id)).map((entry) => ({ area: byId.get(entry.id)!, entry }));
+  for (const entry of entries) if (!byId.has(entry.id)) console.warn(`${label}: ${entry.id} está na rota mas saiu dos dados do jogo.`);
+  const names = new Set(inRoute.map(({ area }) => area.name));
+  const rest = byLevel(list.filter((area) => !entries.some((entry) => entry.id === area.id) && !names.has(area.name)));
+  for (const area of rest) console.warn(`${label}: ${area.id} (${area.name}) não está na rota; entrou pela ordem de nível.`);
+  return [...inRoute, ...rest.map((area) => ({ area }))];
+}
+
+const zone = ({ area, entry }: { area: WorldArea; entry?: RouteEntry }) => ({
+  id: area.id,
+  name: area.name.trim(),
+  level: area.area_level,
+  town: area.is_town,
+  waypoint: area.has_waypoint,
+  bosses: area.bosses?.length ?? 0,
+  connections: [...new Set((area.connections ?? []).filter((id) => /^[GP]\d+_/.test(id) && id !== area.id))],
+  ...(entry?.optional ? { optional: true } : {}),
+  ...(entry?.rewards?.length ? { rewards: entry.rewards } : {}),
+  ...(entry?.bosses?.length ? { bossNames: entry.bosses } : {}),
+  ...(entry?.tip ? { tip: entry.tip } : {}),
+});
+
+const storyActs = [...new Set(campaign.map((area) => area.act))].sort((a, b) => a - b);
+const acts: { act: number; interlude?: number; zones: ReturnType<typeof zone>[] }[] = storyActs.map((act) => ({
+  act,
+  zones: ordered(
+    campaign.filter((area) => area.act === act),
+    route.acts.find((item) => item.act === act)?.route ?? [],
+    `Ato ${act}`,
+  ).map(zone),
+}));
+// Os interlúdios vêm depois do último ato (no jogo, depois do 4), numerados em seguida.
+const lastAct = storyActs[storyActs.length - 1] ?? 0;
+const interludeNumbers = [...new Set(Object.values(areas).filter((area) => /^P\d+_/.test(area.id) && playable(area)).map((area) => Number(/^P(\d+)_/.exec(area.id)![1])))].sort((a, b) => a - b);
+for (const interlude of interludeNumbers) {
+  const list = Object.values(areas).filter((area) => area.id.startsWith(`P${interlude}_`) && playable(area));
+  acts.push({
+    act: lastAct + interlude,
+    interlude,
+    zones: ordered(list, route.interludes.find((item) => item.interlude === interlude)?.route ?? [], `Interlúdio ${interlude}`).map(zone),
+  });
+}
+const zoneCount = acts.reduce((total, act) => total + act.zones.length, 0);
 
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "items.json"), JSON.stringify({ source, items }));
 writeFileSync(join(out, "zones.json"), JSON.stringify({ source, acts }));
-console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${campaign.length} áreas em ${acts.length} atos.`);
+console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios.`);
