@@ -7,6 +7,7 @@ import { Spinner } from "@shared/ui/Spinner";
 import clsx from "clsx";
 import { useMemo, useState } from "react";
 import { CATEGORIES, type Category, convert, type CxRow, filterRows, rowsOf, type SortKey, sortRows } from "./cambio";
+import { useFavorites } from "./favorites";
 
 const CATEGORY_NAMES: Record<Category, MessageKey> = {
   all: "poe2.cxAll",
@@ -40,11 +41,16 @@ export function UpdatedAt({ hour }: { hour: number }) {
 export function CambioView() {
   const t = useT();
   const { file, rows, byId, divine, failed } = useCambio();
-  const [category, setCategory] = useState<Category>("all");
+  const [category, setCategory] = useState<Category | "favorites">("all");
+  const { favorites, isFavorite, toggle } = useFavorites();
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortKey>("volume");
   const [selected, setSelected] = useState<string>(DIVINE);
-  const shown = useMemo(() => (rows ? sortRows(filterRows(rows, category, search), sort) : []), [rows, category, search, sort]);
+  const shown = useMemo(() => {
+    if (!rows) return [];
+    const pool = category === "favorites" ? rows.filter((row) => favorites.includes(row.id)) : rows;
+    return sortRows(filterRows(pool, category === "favorites" ? "all" : category, search), sort);
+  }, [rows, category, search, sort, favorites]);
   const chosen = byId.get(selected) ?? shown[0] ?? null;
 
   return (
@@ -67,6 +73,15 @@ export function CambioView() {
         <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
           <section className="flex min-w-0 flex-col gap-3">
             <div role="tablist" aria-label={t("poe2.cxCategories")} className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={category === "favorites"}
+                onClick={() => setCategory("favorites")}
+                className="rounded-md px-3 py-1.5 text-xs font-semibold text-ink-300 hover:bg-base-800 aria-selected:bg-base-700 aria-selected:text-ink-100"
+              >
+                ★ {t("poe2.cxFavorites", { count: favorites.length })}
+              </button>
               {CATEGORIES.map((id) => (
                 <button
                   key={id}
@@ -100,16 +115,53 @@ export function CambioView() {
                 </select>
               </label>
             </div>
-            <CambioTable rows={shown} divine={divine} selected={chosen?.id ?? null} onSelect={setSelected} />
+            {category === "favorites" && favorites.length === 0 ? <p className="py-6 text-sm text-ink-400">{t("poe2.cxFavoritesEmpty")}</p> : null}
+            {category !== "favorites" || favorites.length > 0 ? (
+              <CambioTable rows={shown} divine={divine} selected={chosen?.id ?? null} onSelect={setSelected} isFavorite={isFavorite} onToggleFavorite={toggle} />
+            ) : null}
           </section>
-          {chosen ? <CambioDetail row={chosen} byId={byId} divine={divine} /> : null}
+          {chosen ? <CambioDetail row={chosen} byId={byId} divine={divine} favorite={isFavorite(chosen.id)} onToggleFavorite={() => toggle(chosen.id)} /> : null}
         </div>
       ) : null}
     </div>
   );
 }
 
-function CambioTable({ rows, divine, selected, onSelect }: { rows: readonly CxRow[]; divine: number | null; selected: string | null; onSelect: (id: string) => void }) {
+/** A estrela que marca o item como favorito. */
+export function FavoriteStar({ on, name, onToggle, className }: { on: boolean; name: string; onToggle: () => void; className?: string }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={t(on ? "poe2.cxUnfavorite" : "poe2.cxFavorite", { name })}
+      title={t(on ? "poe2.cxUnfavorite" : "poe2.cxFavorite", { name })}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      className={clsx("leading-none hover:text-accent-400", on ? "text-accent-400" : "text-ink-500", className)}
+    >
+      {on ? "★" : "☆"}
+    </button>
+  );
+}
+
+function CambioTable({
+  rows,
+  divine,
+  selected,
+  onSelect,
+  isFavorite,
+  onToggleFavorite,
+}: {
+  rows: readonly CxRow[];
+  divine: number | null;
+  selected: string | null;
+  onSelect: (id: string) => void;
+  isFavorite: (id: string) => boolean;
+  onToggleFavorite: (id: string) => void;
+}) {
   const t = useT();
   const format = useAmountFormat();
   if (rows.length === 0) return <p className="py-6 text-sm text-ink-400">{t("poe2.cxEmpty")}</p>;
@@ -134,9 +186,12 @@ function CambioTable({ rows, divine, selected, onSelect }: { rows: readonly CxRo
               className="cursor-pointer border-t border-line odd:bg-[var(--ui-row-alt)] hover:bg-base-800 aria-selected:bg-base-700"
             >
               <td className="px-3 py-1.5">
-                <button type="button" onClick={() => onSelect(row.id)} className="text-left text-rarity-currency hover:underline">
-                  {row.name}
-                </button>
+                <span className="flex items-center gap-2">
+                  <FavoriteStar on={isFavorite(row.id)} name={row.name} onToggle={() => onToggleFavorite(row.id)} />
+                  <button type="button" onClick={() => onSelect(row.id)} className="text-left text-rarity-currency hover:underline">
+                    {row.name}
+                  </button>
+                </span>
               </td>
               <td className="px-3 py-1.5 text-right text-ink-100">
                 {/* O próprio Divine vai em Exalted ("1 div" não diz nada). */}
@@ -164,7 +219,19 @@ function CambioTable({ rows, divine, selected, onSelect }: { rows: readonly CxRo
 }
 
 /** O item escolhido: o valor nas três moedas, os gráficos de 24 horas e 7 dias e a calculadora. */
-export function CambioDetail({ row, byId, divine }: { row: CxRow; byId: ReadonlyMap<string, CxRow>; divine: number | null }) {
+export function CambioDetail({
+  row,
+  byId,
+  divine,
+  favorite,
+  onToggleFavorite,
+}: {
+  row: CxRow;
+  byId: ReadonlyMap<string, CxRow>;
+  divine: number | null;
+  favorite: boolean;
+  onToggleFavorite: () => void;
+}) {
   const t = useT();
   const format = useAmountFormat();
   const [amount, setAmount] = useState("1");
@@ -178,7 +245,10 @@ export function CambioDetail({ row, byId, divine }: { row: CxRow; byId: Readonly
   return (
     <aside className="flex flex-col gap-3 self-start rounded-panel bg-base-900 p-4 ring-1 ring-line">
       <div>
-        <h2 className="font-display text-lg font-semibold text-rarity-currency">{row.name}</h2>
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-rarity-currency">
+          <FavoriteStar on={favorite} name={row.name} onToggle={onToggleFavorite} />
+          {row.name}
+        </h2>
         <p className="text-sm text-ink-100">
           <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} /> <Change value={row.change24} className="ml-1 text-xs" />
         </p>

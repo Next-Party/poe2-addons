@@ -8,6 +8,7 @@ import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { DIVINE } from "@shared/lib/poe2-cx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { filterRows, sortRows } from "./cambio";
+import { favoritesFirst, useFavorites } from "./favorites";
 import { CAMBIO_CLOSE, CAMBIO_OPEN } from "./CambioWatch";
 import { useCambio } from "./CambioView";
 
@@ -28,6 +29,7 @@ export function CambioPanel() {
   const limit = Number(usePanelOption<string>("rows", "8")) || 8;
   const { rows, byId, divine } = useCambio();
   const [search, setSearch] = useState("");
+  const { favorites } = useFavorites();
   const input = useRef<HTMLInputElement>(null);
   usePanelClose(close, live);
 
@@ -44,7 +46,12 @@ export function CambioPanel() {
     };
   }, [live]);
 
-  const shown = useMemo(() => (rows ? sortRows(filterRows(rows, "all", search), "volume").slice(0, limit) : []), [rows, search, limit]);
+  // Sem busca, os favoritos vêm primeiro; o resto, pelos mais negociados.
+  const shown = useMemo(() => {
+    if (!rows) return [];
+    const sorted = sortRows(filterRows(rows, "all", search), "volume");
+    return (search.trim() ? sorted : favoritesFirst(sorted, favorites)).slice(0, limit);
+  }, [rows, search, limit, favorites]);
   if (!open) return null;
   const divineEx = byId.get(DIVINE)?.ex;
 
@@ -65,7 +72,10 @@ export function CambioPanel() {
       <ul className="flex flex-col">
         {shown.map((row) => (
           <li key={row.id} className="flex items-center justify-between gap-2 py-0.5 odd:bg-[var(--ui-row-alt)]">
-            <span className="truncate text-rarity-currency">{row.name}</span>
+            <span className="truncate text-rarity-currency">
+              {favorites.includes(row.id) ? <span className="mr-1 text-accent-400" aria-hidden="true">★</span> : null}
+              {row.name}
+            </span>
             <span className="flex shrink-0 items-center gap-2">
               <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} className="text-ink-100" />
               <Change value={row.change24} className="w-12 text-right" />

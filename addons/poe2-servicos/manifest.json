@@ -1,0 +1,43 @@
+{
+  "id": "poe2-servicos",
+  "name": "PoE2: serviços",
+  "game": "path-of-exile-2",
+  "description": "Anuncie o serviço que você faz ou procura (carry, chefe, craft, mapas) e veja o de quem está na mesma sala de voz. Um clique copia o whisper pronto para colar no chat do jogo.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "mural",
+      "name": "Serviços",
+      "url": "mural.html",
+      "width": 340,
+      "position": {
+        "x": 0.02,
+        "y": 0.55
+      }
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "shortcuts",
+    "overlay"
+  ],
+  "theme": "poe2",
+  "shortcuts": [
+    {
+      "id": "services",
+      "label": {
+        "pt-BR": "Abrir e fechar os serviços no jogo",
+        "en": "Open and Close the Services in the Game",
+        "es": "Abrir y cerrar los servicios en el juego"
+      },
+      "default": "Ctrl+Alt+KeyS"
+    }
+  ],
+  "access": [
+    "Os seus anúncios e o nome do personagem ficam neste PC.",
+    "Só os anúncios vão para quem está na mesma sala de voz.",
+    "Um atalho que abre e fecha o painel.",
+    "Um painel sobre o jogo, que copia o whisper para você colar no chat."
+  ]
+}

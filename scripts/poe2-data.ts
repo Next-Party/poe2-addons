@@ -3,6 +3,8 @@
   - items.json: o nome e a classe de cada item que pode aparecer no câmbio, pelo id que a API do câmbio usa;
   - zones.json: as áreas da campanha e dos interlúdios na ordem da rota (scripts/campaign-route.json), com o nível, a
     cidade, o waypoint, os chefes, as ligações e, da rota, o que é opcional, as recompensas, os chefes e uma dica.
+  - crafting.json: as bases de equipamento e os mods que podem nascer nelas (prefixo, sufixo e os da Desecration), para o
+    simulador de craft.
 
   A fonte é o RePoE (github.com/repoe-fork/repoe-fork), projeto da comunidade que publica os dados do PoE2 em JSON.
   Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes em português e espanhol vêm de
@@ -37,6 +39,20 @@ interface BaseItem {
   name: string;
   item_class: string;
   release_state: string;
+  domain: string;
+  drop_level: number;
+  tags: string[];
+}
+
+interface Mod {
+  domain: string;
+  generation_type: string;
+  groups: string[];
+  is_essence_only: boolean;
+  required_level: number;
+  spawn_weights: { tag: string; weight: number }[];
+  text: string;
+  type: string;
 }
 
 interface WorldArea {
@@ -186,7 +202,71 @@ for (const interlude of interludeNumbers) {
 }
 const zoneCount = acts.reduce((total, act) => total + act.zones.length, 0);
 
+/** As classes de equipamento que o simulador de craft oferece. */
+const CRAFT_CLASSES = [
+  "Body Armour", "Helmet", "Gloves", "Boots", "Shield", "Buckler", "Focus", "Quiver", "Amulet", "Ring", "Belt",
+  "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "One Hand Mace", "Two Hand Mace", "Spear", "Claw",
+  "Dagger", "Warstaff", "Flail", "Wand", "Staff", "Bow", "Crossbow", "Sceptre", "Talisman",
+];
+
+const tags: string[] = [];
+const tagIndex = (tag: string) => {
+  const found = tags.indexOf(tag);
+  if (found >= 0) return found;
+  tags.push(tag);
+  return tags.length - 1;
+};
+
+/** Por classe: [nome, nível em que cai, índices das tags]. A base repetida (mesmo nome) fica uma vez. */
+const classes = CRAFT_CLASSES.map((itemClass) => {
+  const seen = new Set<string>();
+  const list = Object.values(bases)
+    .filter((item) => item.item_class === itemClass && item.release_state === "released" && item.domain === "item" && item.name && !item.name.startsWith("[DNT"))
+    .sort((a, b) => a.drop_level - b.drop_level || a.name.localeCompare(b.name))
+    .filter((item) => !seen.has(item.name) && seen.add(item.name))
+    .map((item) => [item.name, item.drop_level, item.tags.map(tagIndex)] as const);
+  return { id: itemClass, bases: list };
+}).filter((entry) => entry.bases.length > 0);
+const usedTags = new Set(tags);
+
+const allMods = await get<Record<string, Mod>>("mods.min.json");
+/** Os mods que nascem no equipamento por moeda: prefixo e sufixo do domínio "item", e os da Desecration. */
+const craftMods = Object.entries(allMods).filter(
+  ([, mod]) =>
+    (mod.domain === "item" || mod.domain === "desecrated") &&
+    (mod.generation_type === "prefix" || mod.generation_type === "suffix") &&
+    !mod.is_essence_only &&
+    mod.text &&
+    mod.spawn_weights.some((entry) => entry.weight > 0 && entry.tag !== "default" && usedTags.has(entry.tag)),
+);
+/** O texto do RePoE marca termos do jogo como [Chave|Texto] ou [Texto]: fica só o texto. */
+const plainText = (text: string) => text.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1");
+
+/** O tier de cada mod: 1 é o de nível mais alto entre os do mesmo tipo e lado. */
+const tierOf = new Map<string, number>();
+const byType = new Map<string, [string, Mod][]>();
+for (const entry of craftMods) {
+  const key = `${entry[1].domain}/${entry[1].generation_type}/${entry[1].type}`;
+  byType.set(key, [...(byType.get(key) ?? []), entry]);
+}
+for (const list of byType.values()) {
+  list.sort((a, b) => b[1].required_level - a[1].required_level).forEach(([id], index) => tierOf.set(id, index + 1));
+}
+const mods = craftMods.map(([id, mod]) => ({
+  id,
+  p: mod.generation_type === "prefix" ? 1 : 0,
+  d: mod.domain === "desecrated" ? 1 : 0,
+  l: mod.required_level,
+  g: mod.groups[0] ?? mod.type,
+  y: mod.type,
+  t: tierOf.get(id) ?? 1,
+  x: plainText(mod.text),
+  // Na ordem do RePoE: vale o peso da primeira tag que a base tem.
+  w: mod.spawn_weights.filter((entry) => usedTags.has(entry.tag) || entry.tag === "default").map((entry) => [tagIndex(entry.tag), entry.weight]),
+}));
+
 mkdirSync(out, { recursive: true });
+writeFileSync(join(out, "crafting.json"), JSON.stringify({ source, tags, classes, mods }));
 writeFileSync(join(out, "items.json"), JSON.stringify({ source, items }));
 writeFileSync(join(out, "zones.json"), JSON.stringify({ source, acts }));
-console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios.`);
+console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes.`);

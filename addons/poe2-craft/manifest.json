@@ -1,0 +1,15 @@
+{
+  "id": "poe2-craft",
+  "name": "PoE2: simulador de craft",
+  "game": "path-of-exile-2",
+  "description": "Escolha a base e o nível e use Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos, Annulment, Divine, omens e Desecration como no jogo, sem gastar nada.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [],
+  "permissions": [],
+  "theme": "poe2",
+  "access": [
+    "Os mods e as bases vêm de dados públicos do jogo.",
+    "Nada sai deste PC."
+  ]
+}

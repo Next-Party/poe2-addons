@@ -13,6 +13,7 @@ Each addon ships:
 - **the background page**: no screen, open and hidden while the addon is installed. This is where the shortcuts and the exchange with the voice room live.
 
 No page talks to the app directly: everything goes through the host (`shared/host`), using the kit protocol from [Next-Party/overlay](https://github.com/Next-Party/overlay), and every permission must be in the addon's `manifest.json`.
+
 
 ## The addons and what each one can read
 
@@ -23,6 +24,9 @@ No page talks to the app directly: everything goes through the host (`shared/hos
 | [`poe2-build`](addons/poe2-build/manifest.json): party build | interface, background, "Party" and "Fase da build" panels | `overlay`, `game.files` | The Path of Building code you paste stays on the PC. `logs/Client.txt` in the game folder, only to know the character's level. Only the summary (class, level, gems, items and numbers) goes to whoever is in the same voice room, and only while you are in it. |
 | [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaign | interface, background, "Campanha" panel | `shortcuts`, `overlay`, `game.files` | The game's areas, from this same site (`data/zones.json`), and `logs/Client.txt` in the game folder, only to know which area you entered. The current step and your notes stay on the PC. |
 | [`poe2-filtro`](addons/poe2-filtro/manifest.json): party filter | interface, background | none | Your .filter and your rules stay on the PC. Only the highlights (base names, colour, sound) go to whoever is in the same voice room. The file is downloaded; nothing is written to the game folder. |
+| [`poe2-regex`](addons/poe2-regex/manifest.json): search regex | interface, background, "Regex" panel | `shortcuts`, `overlay` | Nothing from the game. The saved regexes stay on the PC; the panel copies one for you to paste into the game search with Ctrl+V. |
+| [`poe2-craft`](addons/poe2-craft/manifest.json): crafting simulator | interface | none | The mods and bases, from this same site (`data/crafting.json`). Nothing leaves the PC. |
+| [`poe2-servicos`](addons/poe2-servicos/manifest.json): services | interface, background, "Serviços" panel | `shortcuts`, `overlay` | Your posts and character name stay on the PC. Only the posts go to whoever is in the same voice room, and only while you are in it. The whisper is copied for you to paste into the game chat. |
 
 What each permission means (the list is closed, and the app denies whatever is not in the manifest):
 
@@ -32,6 +36,7 @@ What each permission means (the list is closed, and the app denies whatever is n
 | `shortcuts` | Receives the addon's shortcuts: the app reads the key and notifies the addon. It never sends keys. |
 | `overlay` | Puts the addon's panels in the transparent window over the game. |
 | `game.files` | Reads, in the game folder, only the files the manifest declares (the campaign: `logs/Client.txt`). It is a file read: the game is not opened or touched. |
+
 
 ## What no addon does
 
@@ -46,15 +51,17 @@ Following Grinding Gear Games' third-party tool policy:
 - does not ask for or store a password, cookie or session from the GGG website.
 
 The addons are free and are not part of any paid plan: GGG does not allow its content to generate revenue. GGG does not approve tools one by one; read its policy before using them. Use is at your own risk.
+
 
 ## Where the data comes from
 
 - **Currency exchange**: GGG's public Currency Exchange API (`web.poecdn.com/api/currency-exchange/poe2/<hour>`), no token. It does not allow direct calls from the browser and each hour is about 700 KB, so the service here (`server/cx-sync.ts`) keeps 8 days of hours and writes a summary per league to `data/cx`. Each item's value is the average of what was actually traded (the volume on one side over the other), in Exalted Orb, over the last 6 hours; pairs without Exalted come in through the value of the Divine Orb and the Chaos Orb.
 - **Item names and campaign areas**: [RePoE](https://github.com/repoe-fork/repoe-fork), which publishes the game data as JSON (`npm run data` generates `public/data/items.json` and `zones.json`). The official Portuguese and Spanish names of areas and bosses come from the game client (`npm run names`, with the game closed; writes `scripts/game-names.json`).
+- **Crafting mods and bases**: also from RePoE (`public/data/crafting.json`). The game does not publish mod weights, so the simulator gives every mod that fits the same chance.
 
 ## The site
-
 The site root (poe2.nextpartyapp.com) is the addon catalog, and `/<id>/` is each addon's guide, with a test of the addon running in the browser, inside the real overlay engine (overlay.nextpartyapp.com): the guide plays the part of NextParty (`shared/catalog/demo-host.ts`) and answers with examples. The HTML is generated at build time from `jogo.json`, the manifests and each addon's `GUIA.md` (`shared/catalog/render.ts`). In the test, the addon pages open with `?demo=1`: they store in the tab's `sessionStorage` (not `localStorage`), and buttons stand in for the keys and the copied item.
+
 
 ## Running on your machine
 
@@ -73,6 +80,7 @@ npm run check    # lint, types, tests, manifests, permissions, colors and build
 In the build (`npm run build`, in `dist/`), each addon becomes a folder with the pages and the `manifest.json`, and the data goes to `dist/data`. On the server, `node server/cx-sync.ts --watch` with `CX_OUT` pointing to the served `data` folder rewrites the exchange every hour (`CX_STATE` keeps the hours). `VITE_HOST_ORIGINS` (comma-separated origins) at build time sets who may host the pages.
 
 The kit comes from Next-Party/overlay, copied into `vendor/overlay-kit` and pinned to a commit. The `poe2` theme is in `vendor/overlay-kit/temas/poe2` and still needs to go into Next-Party/overlay.
+
 
 ## How the repository is organized
 
@@ -83,6 +91,7 @@ The kit comes from Next-Party/overlay, copied into `vendor/overlay-kit` and pinn
 - `vendor/overlay-kit/`: the addon kit (manifest, protocol, the page SDK) and the `poe2` theme.
 
 Colors are written only in the overlay theme (`vendor/overlay-kit/temas/poe2`); `shared/theme/poe2.css` only names the tones from it, and everything else uses the variables.
+
 
 ## New addons come in through a PR
 
@@ -93,6 +102,7 @@ Colors are written only in the overlay theme (`vendor/overlay-kit/temas/poe2`); 
 4. The team reviews it. After the merge, the addon shows up on its own in the NextParty list.
 
 Found a problem? Write to social@nextpartyapp.com.
+
 
 ## License
 
