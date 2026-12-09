@@ -2,6 +2,7 @@ import { Change, Price, useAmountFormat } from "@shared/components/Poe2Bits";
 import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
+import { closeOnLeave } from "@shared/lib/close-on-leave";
 import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { DIVINE } from "@shared/lib/poe2-cx";
@@ -32,9 +33,10 @@ export function CambioPanel() {
     // Aberto, o câmbio é para usar: pega o mouse e o teclado e já deixa a busca pronta.
     desktopOverlayInteract(true);
     input.current?.focus();
-    window.addEventListener("blur", close);
+    // Voltar ao jogo fecha; arrastar pelo cabeçalho do card, não.
+    const stop = closeOnLeave(close);
     return () => {
-      window.removeEventListener("blur", close);
+      stop();
       desktopOverlayInteract(false);
     };
   }, [open, preview]);

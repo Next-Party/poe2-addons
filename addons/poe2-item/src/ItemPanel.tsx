@@ -1,6 +1,7 @@
 import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
+import { closeOnLeave } from "@shared/lib/close-on-leave";
 import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { SAMPLE_WAYSTONE } from "@shared/lib/poe2-samples";
@@ -27,10 +28,11 @@ export function ItemPanel() {
     if (!open || preview) return;
     desktopOverlayInteract(true);
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    window.addEventListener("blur", close);
+    // Voltar ao jogo fecha; arrastar pelo cabeçalho do card, não.
+    const stopLeave = closeOnLeave(close);
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("blur", close);
+      stopLeave();
       window.removeEventListener("keydown", onKey);
       desktopOverlayInteract(false);
     };

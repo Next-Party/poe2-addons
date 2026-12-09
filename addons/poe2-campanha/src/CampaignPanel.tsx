@@ -1,6 +1,7 @@
 import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
+import { closeOnLeave } from "@shared/lib/close-on-leave";
 import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { useMessages } from "@shared/lib/page-messages";
 import { useZones } from "@shared/lib/poe2-data";
@@ -38,10 +39,11 @@ export function CampaignPanel() {
     search.current?.focus();
     const stop = () => setEditing(false);
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && stop();
-    window.addEventListener("blur", stop);
+    // Voltar ao jogo fecha; arrastar pelo cabeçalho do card, não.
+    const stopLeave = closeOnLeave(stop);
     window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("blur", stop);
+      stopLeave();
       window.removeEventListener("keydown", onKey);
       desktopOverlayInteract(false);
       setQuery("");
