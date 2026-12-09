@@ -1,90 +1,92 @@
-# Addons do Path of Exile 2
+# Path of Exile 2 addons
 
-Os addons de Path of Exile 2 que o [NextParty](https://nextpartyapp.com) instala. Este repositório é a fonte: o que roda é o que a CI daqui gera, a partir do commit publicado. Qualquer pessoa pode ler o código, conferir o que cada addon pede ao app e rodar tudo na própria máquina.
+**English** | [Português](README.pt-BR.md) | [Español](README.es.md)
+
+The Path of Exile 2 addons that [NextParty](https://nextpartyapp.com) installs. This repository is the source: what runs is what the CI here builds, from the published commit. Anyone can read the code, check what each addon asks of the app and run everything on their own machine.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
-Cada addon entrega:
+Each addon ships:
 
-- **a interface**: a página dele, com a configuração, as listas e o histórico. Quem hospeda abre como quiser; no NextParty, em "Abrir addon", numa janela à parte;
-- **os painéis do overlay**: o que ele mostra sobre o jogo, dentro da janela transparente do motor do overlay ([Next-Party/overlay](https://github.com/Next-Party/overlay)). A moldura, o arrastar, o tamanho e a opacidade são do motor; o addon só desenha o conteúdo;
-- **a página de fundo**: sem tela, aberta e escondida enquanto o addon está instalado. É onde ficam os atalhos e a troca com a sala de voz.
+- **the interface**: its own page, with the settings, the lists and the history. The host opens it however it likes; in NextParty, under "Open addon", in a separate window;
+- **the overlay panels**: what it shows about the game, inside the transparent window of the overlay engine ([Next-Party/overlay](https://github.com/Next-Party/overlay)). The frame, dragging, size and opacity belong to the engine; the addon only draws the content;
+- **the background page**: no screen, open and hidden while the addon is installed. This is where the shortcuts and the exchange with the voice room live.
 
-Nenhuma página fala direto com o app: tudo passa pelo host (`shared/host`), pelo protocolo do kit do [Next-Party/overlay](https://github.com/Next-Party/overlay), e cada permissão precisa estar no `manifest.json` do addon.
+No page talks to the app directly: everything goes through the host (`shared/host`), using the kit protocol from [Next-Party/overlay](https://github.com/Next-Party/overlay), and every permission must be in the addon's `manifest.json`.
 
-## Os addons e o que cada um pode ler
+## The addons and what each one can read
 
-| Addon | Páginas | Permissões | O que lê e para onde vai |
+| Addon | Pages | Permissions | What it reads and where it goes |
 | --- | --- | --- | --- |
-| [`poe2-cambio`](addons/poe2-cambio/manifest.json): câmbio | interface, fundo, painel "Câmbio" | `shortcuts`, `overlay` | O resumo do câmbio, deste mesmo site (`data/cx`). O atalho só abre e fecha o painel. Nada sai do PC. |
-| [`poe2-item`](addons/poe2-item/manifest.json): consulta do item | interface, fundo, painel "Item" | `clipboard.onShortcut`, `shortcuts`, `overlay` | Lê a área de transferência só quando você aperta o atalho, depois de copiar o item no jogo com Ctrl+C. O item fica no PC; a lista de mods perigosos e as últimas consultas também. A busca de equipamento abre no navegador, no site oficial. |
-| [`poe2-build`](addons/poe2-build/manifest.json): build da party | interface, fundo, painel "Party" | `overlay` | O código do Path of Building que você cola fica no PC. Só o resumo (classe, nível, gemas, itens e números) vai a quem está na mesma sala de voz, e só enquanto você estiver nela. |
-| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campanha | interface, fundo, painel "Campanha" | `shortcuts`, `overlay` | As áreas do jogo, deste mesmo site (`data/zones.json`). O passo atual e as suas notas ficam no PC. |
+| [`poe2-cambio`](addons/poe2-cambio/manifest.json): currency exchange | interface, background, "Câmbio" panel | `shortcuts`, `overlay` | The exchange summary, from this same site (`data/cx`). The shortcut only opens and closes the panel. Nothing leaves the PC. |
+| [`poe2-item`](addons/poe2-item/manifest.json): item lookup | interface, background, "Item" panel | `clipboard.onShortcut`, `shortcuts`, `overlay` | Reads the clipboard only when you press the shortcut, after copying the item in the game with Ctrl+C. The item stays on the PC; so do the list of dangerous mods and the latest lookups. The gear search opens in the browser, on the official site. |
+| [`poe2-build`](addons/poe2-build/manifest.json): party build | interface, background, "Party" panel | `overlay` | The Path of Building code you paste stays on the PC. Only the summary (class, level, gems, items and numbers) goes to whoever is in the same voice room, and only while you are in it. |
+| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaign | interface, background, "Campanha" panel | `shortcuts`, `overlay` | The game's areas, from this same site (`data/zones.json`). The current step and your notes stay on the PC. |
 
-O que cada permissão quer dizer (a lista é fechada, e o app nega o que não está no manifesto):
+What each permission means (the list is closed, and the app denies whatever is not in the manifest):
 
-| Permissão | O que faz |
+| Permission | What it does |
 | --- | --- |
-| `clipboard.onShortcut` | Lê a área de transferência só quando você aperta o atalho do addon. |
-| `shortcuts` | Recebe os atalhos do addon: o app lê a tecla e avisa o addon. Nunca manda tecla. |
-| `overlay` | Põe os painéis do addon na janela transparente sobre o jogo. |
+| `clipboard.onShortcut` | Reads the clipboard only when you press the addon's shortcut. |
+| `shortcuts` | Receives the addon's shortcuts: the app reads the key and notifies the addon. It never sends keys. |
+| `overlay` | Puts the addon's panels in the transparent window over the game. |
 
-## O que nenhum addon faz
+## What no addon does
 
-Seguindo a política de ferramentas de terceiros da Grinding Gear Games:
+Following Grinding Gear Games' third-party tool policy:
 
-- não lê a memória do jogo nem os arquivos do jogo (nem o `Client.txt`);
-- não injeta código no jogo;
-- não manda tecla nem clique ao jogo: o Ctrl+C é você quem aperta;
-- não lê a tela do jogo;
-- não dispara nada sozinho no jogo, por relógio, por arquivo ou por tela;
-- não usa endereços do site da GGG que não estão na documentação de desenvolvedor dela (a busca de trade é aberta no seu navegador, como você faria à mão);
-- não pede nem guarda senha, cookie ou sessão do site da GGG.
+- does not read the game's memory or the game's files (not even `Client.txt`);
+- does not inject code into the game;
+- does not send keys or clicks to the game: you are the one who presses Ctrl+C;
+- does not read the game screen;
+- does not trigger anything in the game on its own, by timer, by file or by screen;
+- does not use GGG website endpoints that are not in its developer documentation (the trade search is opened in your browser, as you would do by hand);
+- does not ask for or store a password, cookie or session from the GGG website.
 
-Os addons são grátis e ficam fora de qualquer plano pago: a GGG não permite que o conteúdo dela gere receita. A GGG não aprova ferramentas uma a uma; leia a política dela antes de usar. O uso é por sua conta e risco.
+The addons are free and are not part of any paid plan: GGG does not allow its content to generate revenue. GGG does not approve tools one by one; read its policy before using them. Use is at your own risk.
 
-## De onde vêm os dados
+## Where the data comes from
 
-- **Câmbio**: a API pública da Currency Exchange da GGG (`web.poecdn.com/api/currency-exchange/poe2/<hora>`), sem token. Ela não libera chamada direta do navegador e cada hora tem uns 700 KB, então o serviço daqui (`server/cx-sync.ts`) guarda 8 dias de horas e escreve um resumo por liga em `data/cx`. O valor de cada item é a média do que foi trocado de fato (o volume de um lado sobre o do outro), em Exalted Orb, nas últimas 6 horas; os pares sem Exalted entram pelo valor do Divine e do Chaos.
-- **Nomes dos itens e áreas da campanha**: o [RePoE](https://github.com/repoe-fork/repoe-fork), que publica os dados do jogo em JSON (`npm run data` gera `public/data/items.json` e `zones.json`).
+- **Currency exchange**: GGG's public Currency Exchange API (`web.poecdn.com/api/currency-exchange/poe2/<hour>`), no token. It does not allow direct calls from the browser and each hour is about 700 KB, so the service here (`server/cx-sync.ts`) keeps 8 days of hours and writes a summary per league to `data/cx`. Each item's value is the average of what was actually traded (the volume on one side over the other), in Exalted Orb, over the last 6 hours; pairs without Exalted come in through the value of the Divine Orb and the Chaos Orb.
+- **Item names and campaign areas**: [RePoE](https://github.com/repoe-fork/repoe-fork), which publishes the game data as JSON (`npm run data` generates `public/data/items.json` and `zones.json`).
 
-## Rodar na sua máquina
+## Running on your machine
 
-Precisa do Node 24.
+Requires Node 24.
 
 ```sh
 npm install
-npm run data     # nomes dos itens e áreas
-npm run cx       # baixa as horas do câmbio (a primeira vez leva uns minutos) e escreve public/data/cx
-npm run dev      # abre a lista de addons em http://localhost:5181
-npm run check    # lint, tipos, testes, manifestos, permissões, cores e build
+npm run data     # item names and areas
+npm run cx       # downloads the exchange hours (the first time takes a few minutes) and writes public/data/cx
+npm run dev      # opens the addon list at http://localhost:5181
+npm run check    # lint, types, tests, manifests, permissions, colors and build
 ```
 
-O `npm run dev` liga um host de exemplo (`shared/dev-host.ts`). Abra a página de fundo de um addon numa aba e o painel ou a interface em outra: elas se falam como fariam pelo host. A lista tem botões que mandam um item de exemplo como se você tivesse copiado no jogo e apertado o atalho, e o código de uma build de exemplo do Path of Building. Para ver a party, abra as páginas também com `?user=u-bruno` (outra pessoa na sala de voz). Num painel, `?preview=1` mostra o exemplo da prévia; `?lang=en` e `?lang=es` trocam o idioma.
+`npm run dev` starts a sample host (`shared/dev-host.ts`). Open an addon's background page in one tab and the panel or the interface in another: they talk to each other as they would through the host. The list has buttons that send a sample item as if you had copied it in the game and pressed the shortcut, and the code of a sample Path of Building build. To see the party, also open the pages with `?user=u-bruno` (another person in the voice room). In a panel, `?preview=1` shows the preview sample; `?lang=en` and `?lang=es` change the language.
 
-No build (`npm run build`, em `dist/`), cada addon vira uma pasta com as páginas e o `manifest.json`, e os dados ficam em `dist/data`. No servidor, `node server/cx-sync.ts --watch` com `CX_OUT` apontando para a pasta `data` servida reescreve o câmbio a cada hora (`CX_STATE` guarda as horas). `VITE_HOST_ORIGINS` (origens separadas por vírgula) no build fixa quem pode hospedar as páginas.
+In the build (`npm run build`, in `dist/`), each addon becomes a folder with the pages and the `manifest.json`, and the data goes to `dist/data`. On the server, `node server/cx-sync.ts --watch` with `CX_OUT` pointing to the served `data` folder rewrites the exchange every hour (`CX_STATE` keeps the hours). `VITE_HOST_ORIGINS` (comma-separated origins) at build time sets who may host the pages.
 
-O kit vem do Next-Party/overlay, copiado em `vendor/overlay-kit` e preso a um commit. O tema `poe2` está em `vendor/overlay-kit/temas/poe2` e ainda precisa entrar no Next-Party/overlay.
+The kit comes from Next-Party/overlay, copied into `vendor/overlay-kit` and pinned to a commit. The `poe2` theme is in `vendor/overlay-kit/temas/poe2` and still needs to go into Next-Party/overlay.
 
-## Como o repositório está organizado
+## How the repository is organized
 
-- `addons/<id>/`: um addon por pasta, com `manifest.json`, as páginas (`interface.html`, um `.html` por painel e `background.html`) e o código em `src/`;
-- `shared/`: o que mais de um addon usa: o host (`shared/host`, o mesmo do repositório do EVE), os textos em três idiomas (`shared/i18n`), os componentes (`shared/ui`, `shared/components`), as bibliotecas do PoE2 (`shared/lib/poe2-*`: o leitor do item copiado, o câmbio e os dados) e os nomes dos tons da interface (`shared/theme`), tirados do tema do overlay;
-- `server/`: o serviço do câmbio;
-- `scripts/`: as conferências da CI e o `poe2-data.ts`;
-- `vendor/overlay-kit/`: o kit dos addons (manifesto, protocolo, o SDK das páginas) e o tema `poe2`.
+- `addons/<id>/`: one addon per folder, with `manifest.json`, the pages (`interface.html`, one `.html` per panel and `background.html`) and the code in `src/`;
+- `shared/`: what more than one addon uses: the host (`shared/host`, the same as in the EVE repository), the texts in three languages (`shared/i18n`), the components (`shared/ui`, `shared/components`), the PoE2 libraries (`shared/lib/poe2-*`: the copied-item reader, the exchange and the data) and the names of the interface tones (`shared/theme`), taken from the overlay theme;
+- `server/`: the exchange service;
+- `scripts/`: the CI checks and `poe2-data.ts`;
+- `vendor/overlay-kit/`: the addon kit (manifest, protocol, the page SDK) and the `poe2` theme.
 
-Cor escrita só no tema do overlay (`vendor/overlay-kit/temas/poe2`); `shared/theme/poe2.css` só dá nome aos tons a partir dele, e o resto usa as variáveis.
+Colors are written only in the overlay theme (`vendor/overlay-kit/temas/poe2`); `shared/theme/poe2.css` only names the tones from it, and everything else uses the variables.
 
-## Addon novo entra por PR
+## New addons come in through a PR
 
-1. Crie `addons/<id>/` com o `manifest.json`, as páginas e o código. Use só `shared/` e o próprio addon: um addon não importa outro.
-2. Declare no manifesto só as permissões que o código usa.
-3. A CI confere: lint, tipos, testes, o manifesto, que cada função do host usada tem a permissão declarada (`scripts/check-permissions.ts`), que não há cor fora do tema e que o build passa.
-4. A equipe revisa. Depois do merge, o addon aparece sozinho na lista do NextParty.
+1. Create `addons/<id>/` with the `manifest.json`, the pages and the code. Use only `shared/` and the addon itself: an addon does not import another.
+2. Declare in the manifest only the permissions the code uses.
+3. The CI checks: lint, types, tests, the manifest, that every host function used has its permission declared (`scripts/check-permissions.ts`), that there is no color outside the theme and that the build passes.
+4. The team reviews it. After the merge, the addon shows up on its own in the NextParty list.
 
-Achou um problema? Escreva para social@nextpartyapp.com.
+Found a problem? Write to social@nextpartyapp.com.
 
-## Licença
+## License
 
-O nosso código está sob a [licença MIT](LICENSE). Ela não cobre nomes, imagens e dados do Path of Exile 2, que são da Grinding Gear Games. Path of Exile é marca da Grinding Gear Games.
+Our code is under the [MIT license](LICENSE). It does not cover Path of Exile 2 names, images and data, which belong to Grinding Gear Games. Path of Exile is a trademark of Grinding Gear Games.
