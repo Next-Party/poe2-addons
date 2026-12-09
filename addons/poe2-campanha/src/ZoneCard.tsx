@@ -83,6 +83,7 @@ export function ZoneCard({ step, steps, note, compact = false }: { step: Step; s
           {t("poe2.campNext")} <span className="text-ink-200">{next.name}</span>
           <span className="text-ink-500"> ({levelText(t, next)})</span>
           {next.optional ? <span className="text-ink-500"> · {t("poe2.campOptional")}</span> : null}
+          {next.rewards?.length ? <span className="block text-accent-300">★ {next.rewards.map((reward) => rewardText(t, reward, locale)).join(" · ")}</span> : null}
         </p>
       ) : null}
       {note ? <p className="whitespace-pre-wrap rounded bg-base-800 px-2 py-1 text-ink-100">{note}</p> : null}
