@@ -22,6 +22,7 @@ No page talks to the app directly: everything goes through the host (`shared/hos
 | [`poe2-item`](addons/poe2-item/manifest.json): item lookup | interface, background, "Item" panel | `clipboard.onShortcut`, `shortcuts`, `overlay` | Reads the clipboard only when you press the shortcut, after copying the item in the game with Ctrl+C. The item stays on the PC; so do the list of dangerous mods and the latest lookups. The gear search opens in the browser, on the official site. |
 | [`poe2-build`](addons/poe2-build/manifest.json): party build | interface, background, "Party" panel | `overlay` | The Path of Building code you paste stays on the PC. Only the summary (class, level, gems, items and numbers) goes to whoever is in the same voice room, and only while you are in it. |
 | [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaign | interface, background, "Campanha" panel | `shortcuts`, `overlay` | The game's areas, from this same site (`data/zones.json`). The current step and your notes stay on the PC. |
+| [`poe2-filtro`](addons/poe2-filtro/manifest.json): party filter | interface, background | none | Your .filter and your rules stay on the PC. Only the highlights (base names, colour, sound) go to whoever is in the same voice room. The file is downloaded; nothing is written to the game folder. |
 
 What each permission means (the list is closed, and the app denies whatever is not in the manifest):
 

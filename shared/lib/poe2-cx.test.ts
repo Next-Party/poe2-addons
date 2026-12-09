@@ -45,6 +45,31 @@ describe("priceHour", () => {
     const hour = priceHour([market("Standard", ESSENCE, 5, OMEN, 1)]);
     expect(hour.Standard).toEqual({});
   });
+
+  it("dá a faixa da hora pelas taxas e o estoque à venda (formato da API de 21/07/2026)", () => {
+    // O par real da Standard: 104 Divine por 222884 Exalted, taxas de 1:1000 a 1:5000.
+    const real: CxMarket = {
+      league: "Standard",
+      market_pair: [DIVINE, EXALTED],
+      volume_traded: { [DIVINE]: 104, [EXALTED]: 222_884 },
+      lowest_stock: { [DIVINE]: 3, [EXALTED]: 1_155_651 },
+      highest_stock: { [DIVINE]: 376, [EXALTED]: 1_230_161 },
+      lowest_ratio: { [DIVINE]: 1, [EXALTED]: 5000 },
+      highest_ratio: { [DIVINE]: 1, [EXALTED]: 1000 },
+    };
+    const divine = priceHour([real]).Standard![DIVINE]!;
+    expect(divine.ex).toBeCloseTo(222_884 / 104);
+    expect(divine).toMatchObject({ lo: 1000, hi: 5000, stock: 3 });
+  });
+
+  it("guarda o estoque de par sem troca e não inventa faixa com taxa zero", () => {
+    const hour = priceHour([
+      market("Standard", DIVINE, 10, EXALTED, 4000),
+      { ...market("Standard", ESSENCE, 0, DIVINE, 0), lowest_stock: { [ESSENCE]: 99, [DIVINE]: 0 }, lowest_ratio: { [ESSENCE]: 0, [DIVINE]: 0 } },
+    ]);
+    expect(Object.keys(hour.Standard![DIVINE]!).sort()).toEqual(["ex", "vol"]);
+    expect(hour.Standard![ESSENCE]).toBeUndefined();
+  });
 });
 
 describe("summarizeLeague", () => {
@@ -78,6 +103,15 @@ describe("summarizeLeague", () => {
     expect(file.items[OMEN]?.ex).toBe(50);
     expect(file.items[OMEN]?.vol24).toBe(0);
     expect(file.items[OMEN]?.hist.every((value) => value === null)).toBe(true);
+  });
+
+  it("leva a faixa das últimas 6 horas e o estoque da hora mais nova", () => {
+    const withRange = new Map<number, CxHour>([
+      [latest, { Standard: { [DIVINE]: { ex: 400, vol: 10, lo: 380, hi: 420, stock: 7 } } }],
+      [latest - H, { Standard: { [DIVINE]: { ex: 390, vol: 10, lo: 350, hi: 410, stock: 9 } } }],
+      [latest - 10 * H, { Standard: { [DIVINE]: { ex: 300, vol: 10, lo: 100, hi: 900 } } }],
+    ]);
+    expect(summarizeLeague("Standard", withRange, latest)!.items[DIVINE]).toMatchObject({ lo: 350, hi: 420, stock: 7 });
   });
 
   it("nula para liga sem nenhuma hora", () => {

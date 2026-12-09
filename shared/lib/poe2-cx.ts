@@ -15,6 +15,12 @@ export interface CxMarket {
   league: string;
   market_pair: [string, string] | string[];
   volume_traded: Record<string, number>;
+  /** O menor e o maior estoque à venda de cada lado na hora. */
+  lowest_stock?: Record<string, number>;
+  highest_stock?: Record<string, number>;
+  /** A menor e a maior taxa da hora, como "tanto de a por tanto de b" (0 sem troca). */
+  lowest_ratio?: Record<string, number>;
+  highest_ratio?: Record<string, number>;
 }
 
 export interface CxHourResponse {
@@ -26,6 +32,11 @@ export interface CxHourResponse {
 export interface CxPrice {
   ex: number;
   vol: number;
+  /** A taxa mais baixa e a mais alta da hora, em Exalted, pelos pares com item de valor conhecido. */
+  lo?: number;
+  hi?: number;
+  /** O estoque à venda a hora toda (o menor da hora), somado pelos pares. */
+  stock?: number;
 }
 
 /** Os valores de uma hora, por liga e por item. */
@@ -53,6 +64,13 @@ export function priceHour(markets: readonly CxMarket[]): CxHour {
 
 function priceLeague(markets: readonly CxMarket[]): Record<string, CxPrice> {
   const volume = new Map<string, number>();
+  const stock = new Map<string, number>();
+  for (const market of markets) {
+    for (const item of market.market_pair) {
+      const amount = market.lowest_stock?.[item];
+      if (amount && amount > 0) stock.set(item, (stock.get(item) ?? 0) + amount);
+    }
+  }
   const pairs: { a: string; b: string; va: number; vb: number }[] = [];
   for (const market of markets) {
     const [a, b] = market.market_pair;
@@ -86,10 +104,41 @@ function priceLeague(markets: readonly CxMarket[]): Record<string, CxPrice> {
     for (const [item, { log, weight }] of sums) known.set(item, Math.exp(log / weight));
   }
 
+  // A faixa da hora: a taxa mais baixa e a mais alta de cada par, pelo valor (já calculado) do outro lado.
+  const range = new Map<string, { lo: number; hi: number }>();
+  const widen = (item: string, value: number) => {
+    if (!Number.isFinite(value) || value <= 0) return;
+    const current = range.get(item);
+    range.set(item, current ? { lo: Math.min(current.lo, value), hi: Math.max(current.hi, value) } : { lo: value, hi: value });
+  };
+  for (const market of markets) {
+    const [a, b] = market.market_pair;
+    if (!a || !b) continue;
+    for (const ratios of [market.lowest_ratio, market.highest_ratio]) {
+      const ra = ratios?.[a] ?? 0;
+      const rb = ratios?.[b] ?? 0;
+      if (!(ra > 0) || !(rb > 0)) continue;
+      // ra de a por rb de b: a vale rb/ra de b.
+      const pa = known.get(a);
+      const pb = known.get(b);
+      if (pb !== undefined && a !== EXALTED) widen(a, (rb / ra) * pb);
+      if (pa !== undefined && b !== EXALTED) widen(b, (ra / rb) * pa);
+    }
+  }
+
   const prices: Record<string, CxPrice> = {};
   for (const [item, ex] of known) {
     const vol = volume.get(item) ?? 0;
-    if (vol > 0 && Number.isFinite(ex) && ex > 0) prices[item] = { ex, vol };
+    if (!(vol > 0) || !Number.isFinite(ex) || !(ex > 0)) continue;
+    const price: CxPrice = { ex, vol };
+    const span = range.get(item);
+    if (span) {
+      price.lo = span.lo;
+      price.hi = span.hi;
+    }
+    const amount = stock.get(item);
+    if (amount) price.stock = amount;
+    prices[item] = price;
   }
   return prices;
 }
@@ -115,7 +164,15 @@ export interface CxItemSummary {
   hist: (number | null)[];
   /** Os últimos 7 dias (média do dia pesada pelo volume), do mais antigo ao mais novo. */
   week: (number | null)[];
+  /** A taxa mais baixa e a mais alta nas últimas 6 horas, em Exalted; sem: nenhum par trouxe taxa. */
+  lo?: number;
+  hi?: number;
+  /** O estoque à venda na hora mais nova com troca. */
+  stock?: number;
 }
+
+/** Abaixo disso trocado em 24 horas, o valor é de poucas trocas e pode enganar. */
+export const THIN_VOLUME = 20;
 
 const HOUR = 3600;
 
@@ -172,7 +229,23 @@ export function summarizeLeague(league: string, hours: ReadonlyMap<number, CxHou
     const current = mean(id, latest - (RECENT_HOURS - 1) * HOUR, latest) ?? lastDay;
     if (current === null) continue;
     const before = mean(id, latest - (24 + RECENT_HOURS - 1) * HOUR, latest - 24 * HOUR);
-    items[id] = { ex: round(current), vol24: Math.round(vol24), change24: before ? round(current / before - 1) : null, hist, week };
+    const item: CxItemSummary = { ex: round(current), vol24: Math.round(vol24), change24: before ? round(current / before - 1) : null, hist, week };
+    let lo = Infinity;
+    let hi = -Infinity;
+    let stock: number | undefined;
+    for (let hour = latest; hour > latest - RECENT_HOURS * HOUR; hour -= HOUR) {
+      const price = at(hour)?.[id];
+      if (!price) continue;
+      if (price.lo !== undefined) lo = Math.min(lo, price.lo);
+      if (price.hi !== undefined) hi = Math.max(hi, price.hi);
+      stock ??= price.stock;
+    }
+    if (Number.isFinite(lo) && Number.isFinite(hi)) {
+      item.lo = round(lo);
+      item.hi = round(hi);
+    }
+    if (stock) item.stock = stock;
+    items[id] = item;
   }
 
   return {

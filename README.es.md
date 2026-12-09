@@ -22,6 +22,7 @@ Ninguna página habla directamente con la app: todo pasa por el host (`shared/ho
 | [`poe2-item`](addons/poe2-item/manifest.json): consulta del objeto | interfaz, fondo, panel "Item" | `clipboard.onShortcut`, `shortcuts`, `overlay` | Lee el portapapeles solo cuando pulsas el atajo, después de copiar el objeto en el juego con Ctrl+C. El objeto se queda en el PC; la lista de mods peligrosos y las últimas consultas también. La búsqueda de equipo se abre en el navegador, en el sitio oficial. |
 | [`poe2-build`](addons/poe2-build/manifest.json): build de la party | interfaz, fondo, panel "Party" | `overlay` | El código de Path of Building que pegas se queda en el PC. Solo el resumen (clase, nivel, gemas, objetos y números) va a quien está en la misma sala de voz, y solo mientras estés en ella. |
 | [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaña | interfaz, fondo, panel "Campanha" | `shortcuts`, `overlay` | Las áreas del juego, de este mismo sitio (`data/zones.json`). El paso actual y tus notas se quedan en el PC. |
+| [`poe2-filtro`](addons/poe2-filtro/manifest.json): filtro de la party | interfaz, fondo | ninguno | Tu .filter y tus reglas se quedan en el PC. Solo los destacados (nombres de base, color, sonido) van a quien está en la misma sala de voz. El archivo se descarga; nada se escribe en la carpeta del juego. |
 
 Qué significa cada permiso (la lista es cerrada, y la app niega lo que no está en el manifiesto):
 

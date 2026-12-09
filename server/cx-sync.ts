@@ -12,6 +12,7 @@
 */
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { isClientError, rateLimitWait } from "../shared/lib/ggg-rate-limit.ts";
 import { type CxHour, type CxHourResponse, type CxLeagueFile, leagueList, leagueSlug, priceHour, summarizeLeague } from "../shared/lib/poe2-cx.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -22,7 +23,8 @@ const API = "https://web.poecdn.com/api/currency-exchange/poe2";
 // A GGG pede um User-Agent que diga quem é e como falar com quem fez. Sem app registrado não há clientId.
 const USER_AGENT = "NextParty-poe2-addons/0.1 (contact: social@nextpartyapp.com)";
 const HOUR = 3600;
-const KEEP_DAYS = 8;
+// A GGG avisa que pode apagar horas antigas da API: o que fica aqui é a nossa cópia (CX_KEEP_DAYS para mais).
+const KEEP_DAYS = Math.max(8, Number(process.env.CX_KEEP_DAYS ?? "8") || 8);
 const PAUSE_MS = 1500;
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -55,13 +57,23 @@ function writeAtomic(path: string, data: unknown): void {
 async function fetchHour(hour: number): Promise<CxHourResponse | null> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const response = await fetch(`${API}/${hour}`, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
+    // Segue os cabeçalhos de limite antes de estourar (a doc pede, e 4xx demais cortam o acesso).
+    const wait = rateLimitWait(response.headers);
     if (response.status === 429) {
-      const wait = Number(response.headers.get("retry-after") ?? "60");
-      console.warn(`limite da API: esperando ${wait} s`);
-      await sleep((Number.isFinite(wait) ? wait : 60) * 1000);
+      const ms = wait || 60_000;
+      console.warn(`limite da API: esperando ${ms / 1000} s`);
+      await sleep(ms);
       continue;
     }
+    if (wait > 0) {
+      console.warn(`perto do limite da API: esperando ${wait / 1000} s`);
+      await sleep(wait);
+    }
     if (response.status === 404) return null;
+    if (isClientError(response.status)) {
+      console.warn(`hora ${hour}: ${response.status}, sem tentar de novo`);
+      return null;
+    }
     if (!response.ok) {
       console.warn(`hora ${hour}: ${response.status}`);
       await sleep(5000 * (attempt + 1));
