@@ -37,6 +37,10 @@ for (const id of readdirSync(addonsDir).sort()) {
         if (/^[a-z]+:/i.test(page) || page.startsWith("/")) errors.push(`${page}: use um caminho relativo à pasta do addon`);
         else if (!existsSync(join(folder, page))) errors.push(`${page}: a página não existe`);
       }
+      // O guia do site (shared/catalog): a página e o texto. Addon sem guia não entra no ar.
+      if (!existsSync(join(folder, "index.html"))) errors.push("falta o index.html do guia (copie o de outro addon)");
+      if (!existsSync(join(folder, "GUIA.md"))) errors.push("falta o GUIA.md: o que o addon faz e como usar, para o site");
+      if (!manifest.access || manifest.access.length === 0) errors.push("access: o guia mostra o que o addon acessa; descreva no manifesto");
       count += 1;
     }
   }

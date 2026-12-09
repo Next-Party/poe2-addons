@@ -1,5 +1,5 @@
 /*
-  A lista do `npm run dev`: cada addon com as páginas dele, para a revisão abrir uma por uma. Não entra no build.
+  A lista do `npm run dev` (/dev.html): cada addon com as páginas dele, para a revisão abrir uma por uma. Não entra no build.
   A página de fundo, aberta numa aba, alimenta os painéis e a interface abertos em outras abas do mesmo addon. Daqui
   também sai o que no app vem do Windows: o item "copiado no jogo" e outra pessoa na sala de voz (`?user=`).
 */

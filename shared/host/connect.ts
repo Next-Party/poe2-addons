@@ -1,3 +1,4 @@
+import { DEMO } from "../demo";
 import { setEveHost } from "./index";
 import { setAddonPages, type PageRole } from "./pages";
 
@@ -25,9 +26,16 @@ function embedded(): boolean {
 /**
  * A emenda única entre as páginas e quem as hospeda. Aberta por um host, fala o protocolo do kit do Next-Party/overlay
  * (`remote.ts`). Aberta sozinha em `npm run dev`, liga o host de exemplo, com dados inventados; o
- * `import.meta.env.DEV` é trocado por `false` no build, e o host de exemplo nem entra no pacote.
+ * `import.meta.env.DEV` é trocado por `false` no build. No site, `?demo=1` (o teste no guia de cada addon) também liga
+ * o host de exemplo, mesmo dentro de um quadro: ele vira um pedaço à parte do pacote, baixado só nesse caso.
  */
 export async function connectHost(page: PageIdentity): Promise<void> {
+  if (DEMO || (import.meta.env.DEV && !embedded())) {
+    const dev = await import("../dev-host");
+    setEveHost(dev.createDevHost());
+    setAddonPages(dev.createDevPages(page));
+    return;
+  }
   if (embedded()) {
     const { connectRemote } = await import("./remote");
     try {
@@ -38,12 +46,6 @@ export async function connectHost(page: PageIdentity): Promise<void> {
     } catch {
       throw new HostMissingError();
     }
-  }
-  if (import.meta.env.DEV) {
-    const dev = await import("../dev-host");
-    setEveHost(dev.createDevHost());
-    setAddonPages(dev.createDevPages(page));
-    return;
   }
   throw new HostMissingError();
 }

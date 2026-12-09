@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+import { type CatalogGame, type CatalogManifest, escapeHtml, renderCatalog, renderGuide, shortName, SITE_URL } from "./shared/catalog/render";
 
 const root = import.meta.dirname;
 const addonsDir = join(root, "addons");
@@ -60,6 +61,67 @@ export function gameJson(): string {
 `;
 }
 
+function readManifest(id: string): CatalogManifest {
+  return JSON.parse(readFileSync(join(addonsDir, id, "manifest.json"), "utf8")) as CatalogManifest;
+}
+
+function head(title: string, description: string, path: string): string {
+  return [
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(description)}" />`,
+    `<link rel="canonical" href="${SITE_URL}${path}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="NextParty" />`,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    `<meta property="og:url" content="${SITE_URL}${path}" />`,
+  ].join("\n    ");
+}
+
+/**
+ * O catálogo (a página inicial) e o guia de cada addon (addons/<id>/index.html): o HTML sai pronto aqui, do jogo.json,
+ * dos manifestos e do GUIA.md de cada addon (shared/catalog/render.ts). Addon novo entra sozinho.
+ */
+function catalog(): Plugin {
+  return {
+    name: "poe2-addons-catalog",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, context) {
+        if (!html.includes("<!-- catalogo:body -->")) return html;
+        const game = JSON.parse(gameJson()) as CatalogGame;
+        const relativePath = context.filename.slice(addonsDir.length + 1).replaceAll("\\", "/");
+        let title: string;
+        let description: string;
+        let path: string;
+        let body: string;
+        if (relativePath === "index.html") {
+          title = `Addons do ${game.name} | NextParty`;
+          description = `Câmbio, consulta de item, build e filtro da party e guia da campanha do ${game.name}, sobre o jogo. Grátis, de código aberto e com teste no navegador.`;
+          path = "/";
+          body = renderCatalog(game, game.addons.map(readManifest));
+        } else {
+          const id = relativePath.split("/")[0]!;
+          const manifest = readManifest(id);
+          const guide = readFileSync(join(addonsDir, id, "GUIA.md"), "utf8");
+          title = `${shortName(manifest.name)}: addon do ${game.name} | NextParty`;
+          description = manifest.description;
+          path = `/${id}/`;
+          body = renderGuide(game, manifest, guide);
+        }
+        return html.replace(/<!-- catalogo:head[^>]*-->/, head(title, description, path)).replace("<!-- catalogo:body -->", body);
+      },
+    },
+    // O GUIA.md não passa pelo Vite: mudou, a página recarrega.
+    configureServer(server) {
+      server.watcher.add(join(addonsDir, "*", "GUIA.md"));
+      server.watcher.on("change", (file) => {
+        if (file.endsWith("GUIA.md")) server.ws.send({ type: "full-reload" });
+      });
+    },
+  };
+}
+
 /** O manifesto vai junto com as páginas: quem hospeda lê dist/<addon>/manifest.json e dist/jogo.json. */
 function manifests(): Plugin {
   return {
@@ -86,14 +148,14 @@ export default defineConfig({
   // Endereços relativos: o mesmo build serve em qualquer pasta (poe2.nextpartyapp.com/<addon>/ ou outra).
   base: "./",
   publicDir: join(root, "public"),
-  plugins: [react(), tailwindcss(), manifests()],
+  plugins: [react(), tailwindcss(), manifests(), catalog()],
   define: { __ADDON_PERMISSIONS__: JSON.stringify(addonPermissions()), __ADDON_SHORTCUTS__: JSON.stringify(addonShortcuts()) },
   resolve: { alias: { "@shared": resolve(root, "shared") } },
   server: { port: 5181, fs: { allow: [root] } },
   build: {
     outDir: join(root, "dist"),
     emptyOutDir: true,
-    // O index.html da pasta addons é só a lista do modo de desenvolvimento: fica fora do build.
-    rollupOptions: { input: pages() },
+    // O index.html da pasta addons é o catálogo; a lista do modo de desenvolvimento (dev.html) fica fora do build.
+    rollupOptions: { input: { index: join(addonsDir, "index.html"), ...pages() } },
   },
 });

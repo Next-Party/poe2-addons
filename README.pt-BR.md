@@ -51,6 +51,10 @@ Os addons são grátis e ficam fora de qualquer plano pago: a GGG não permite q
 - **Câmbio**: a API pública da Currency Exchange da GGG (`web.poecdn.com/api/currency-exchange/poe2/<hora>`), sem token. Ela não libera chamada direta do navegador e cada hora tem uns 700 KB, então o serviço daqui (`server/cx-sync.ts`) guarda 8 dias de horas e escreve um resumo por liga em `data/cx`. O valor de cada item é a média do que foi trocado de fato (o volume de um lado sobre o do outro), em Exalted Orb, nas últimas 6 horas; os pares sem Exalted entram pelo valor do Divine e do Chaos.
 - **Nomes dos itens e áreas da campanha**: o [RePoE](https://github.com/repoe-fork/repoe-fork), que publica os dados do jogo em JSON (`npm run data` gera `public/data/items.json` e `zones.json`).
 
+## O site
+
+A raiz do site (poe2.nextpartyapp.com) é o catálogo dos addons, e `/<id>/` é o guia de cada um, com um teste do addon rodando no navegador. O HTML sai pronto no build, do `jogo.json`, dos manifestos e do `GUIA.md` de cada addon (`shared/catalog/render.ts`). No teste, as páginas do addon abrem com `?demo=1`: usam o host de exemplo, guardam no `sessionStorage` da aba (não no `localStorage`) e os botões fazem o papel das teclas e do item copiado.
+
 ## Rodar na sua máquina
 
 Precisa do Node 24.
@@ -59,7 +63,7 @@ Precisa do Node 24.
 npm install
 npm run data     # nomes dos itens e áreas
 npm run cx       # baixa as horas do câmbio (a primeira vez leva uns minutos) e escreve public/data/cx
-npm run dev      # abre a lista de addons em http://localhost:5181
+npm run dev      # o site em http://localhost:5181; a lista das páginas de cada addon em /dev.html
 npm run check    # lint, tipos, testes, manifestos, permissões, cores e build
 ```
 
@@ -82,6 +86,7 @@ Cor escrita só no tema do overlay (`vendor/overlay-kit/temas/poe2`); `shared/th
 ## Addon novo entra por PR
 
 1. Crie `addons/<id>/` com o `manifest.json`, as páginas e o código. Use só `shared/` e o próprio addon: um addon não importa outro.
+   Junto, o guia do site: o `index.html` (copie o de outro addon) e o `GUIA.md` (para que serve, como usar, perguntas frequentes). Os atalhos e o "o que ele acessa" saem do manifesto (`access`).
 2. Declare no manifesto só as permissões que o código usa.
 3. A CI confere: lint, tipos, testes, o manifesto, que cada função do host usada tem a permissão declarada (`scripts/check-permissions.ts`), que não há cor fora do tema e que o build passa.
 4. A equipe revisa. Depois do merge, o addon aparece sozinho na lista do NextParty.

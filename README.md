@@ -51,6 +51,10 @@ The addons are free and are not part of any paid plan: GGG does not allow its co
 - **Currency exchange**: GGG's public Currency Exchange API (`web.poecdn.com/api/currency-exchange/poe2/<hour>`), no token. It does not allow direct calls from the browser and each hour is about 700 KB, so the service here (`server/cx-sync.ts`) keeps 8 days of hours and writes a summary per league to `data/cx`. Each item's value is the average of what was actually traded (the volume on one side over the other), in Exalted Orb, over the last 6 hours; pairs without Exalted come in through the value of the Divine Orb and the Chaos Orb.
 - **Item names and campaign areas**: [RePoE](https://github.com/repoe-fork/repoe-fork), which publishes the game data as JSON (`npm run data` generates `public/data/items.json` and `zones.json`).
 
+## The site
+
+The site root (poe2.nextpartyapp.com) is the addon catalog, and `/<id>/` is each addon's guide, with a test of the addon running in the browser. The HTML is generated at build time from `jogo.json`, the manifests and each addon's `GUIA.md` (`shared/catalog/render.ts`). In the test, the addon pages open with `?demo=1`: they use the example host, store in the tab's `sessionStorage` (not `localStorage`), and buttons stand in for the keys and the copied item.
+
 ## Running on your machine
 
 Requires Node 24.
@@ -59,7 +63,7 @@ Requires Node 24.
 npm install
 npm run data     # item names and areas
 npm run cx       # downloads the exchange hours (the first time takes a few minutes) and writes public/data/cx
-npm run dev      # opens the addon list at http://localhost:5181
+npm run dev      # the site at http://localhost:5181; the list of every addon page at /dev.html
 npm run check    # lint, types, tests, manifests, permissions, colors and build
 ```
 
@@ -82,6 +86,7 @@ Colors are written only in the overlay theme (`vendor/overlay-kit/temas/poe2`); 
 ## New addons come in through a PR
 
 1. Create `addons/<id>/` with the `manifest.json`, the pages and the code. Use only `shared/` and the addon itself: an addon does not import another.
+   Along with it, the site guide: `index.html` (copy another addon's) and `GUIA.md` (what it is for, how to use it, FAQ). The shortcuts and "what it accesses" come from the manifest (`access`).
 2. Declare in the manifest only the permissions the code uses.
 3. The CI checks: lint, types, tests, the manifest, that every host function used has its permission declared (`scripts/check-permissions.ts`), that there is no color outside the theme and that the build passes.
 4. The team reviews it. After the merge, the addon shows up on its own in the NextParty list.

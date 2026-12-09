@@ -1,3 +1,5 @@
+// Primeiro de tudo: o modo de teste troca o localStorage antes de qualquer store ler (shared/demo.ts).
+import "./demo";
 import "./styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ComponentType, StrictMode } from "react";
