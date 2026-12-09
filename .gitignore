@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# O câmbio: as horas guardadas e o resumo gerado (npm run cx).
+server/state/
+public/data/cx/

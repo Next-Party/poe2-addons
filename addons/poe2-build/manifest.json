@@ -1,0 +1,33 @@
+{
+  "id": "poe2-build",
+  "name": "PoE2: build da party",
+  "game": "path-of-exile-2",
+  "description": "Cole o código do Path of Building e quem está na mesma sala de voz vê a sua build: classe, nível, gemas, itens e números. Sobre o jogo, a party inteira num painel.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "party",
+      "name": "Party",
+      "url": "party.html",
+      "width": 300,
+      "position": {
+        "x": 0.02,
+        "y": 0.3
+      },
+      "settings": [
+        {
+          "id": "gems",
+          "label": "Gemas do grupo principal",
+          "type": "toggle",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "overlay"
+  ],
+  "theme": "poe2"
+}

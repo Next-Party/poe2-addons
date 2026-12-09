@@ -1,0 +1,74 @@
+import { Change, Price, useAmountFormat } from "@shared/components/Poe2Bits";
+import { PanelBody } from "@shared/components/PanelBody";
+import { desktopOverlayInteract } from "@shared/host/desktop";
+import { useT } from "@shared/i18n";
+import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
+import { sendTo, useFromBackground } from "@shared/lib/page-messages";
+import { DIVINE } from "@shared/lib/poe2-cx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { filterRows, sortRows } from "./cambio";
+import { CAMBIO_CLOSE, CAMBIO_OPEN } from "./CambioWatch";
+import { useCambio } from "./CambioView";
+
+const close = () => sendTo("background", { type: CAMBIO_CLOSE });
+
+/**
+ * O câmbio sobre o jogo: abre pelo atalho, já com a busca pronta para digitar, e mostra os itens mais negociados (ou os
+ * que batem com a busca) com o valor e a variação do dia. Voltar ao jogo fecha.
+ */
+export function CambioPanel() {
+  const t = useT();
+  const format = useAmountFormat();
+  const preview = useMemo(isPreview, []);
+  const open = useFromBackground(CAMBIO_OPEN, false) || preview;
+  const limit = Number(usePanelOption<string>("rows", "8")) || 8;
+  const { rows, byId, divine } = useCambio();
+  const [search, setSearch] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  usePanelClose(close, open && !preview);
+
+  useEffect(() => {
+    if (!open || preview) return;
+    // Aberto, o câmbio é para usar: pega o mouse e o teclado e já deixa a busca pronta.
+    desktopOverlayInteract(true);
+    input.current?.focus();
+    window.addEventListener("blur", close);
+    return () => {
+      window.removeEventListener("blur", close);
+      desktopOverlayInteract(false);
+    };
+  }, [open, preview]);
+
+  const shown = useMemo(() => (rows ? sortRows(filterRows(rows, "all", search), "volume").slice(0, limit) : []), [rows, search, limit]);
+  if (!open) return null;
+  const divineEx = byId.get(DIVINE)?.ex;
+
+  return (
+    <PanelBody label={t("poe2.cxTitle")} className="gap-2">
+      <input
+        ref={input}
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        onKeyDown={(event) => event.key === "Escape" && close()}
+        placeholder={t("poe2.cxSearch")}
+        aria-label={t("poe2.cxSearch")}
+        className="h-8 rounded-md bg-base-800 px-2 text-xs text-ink-100 ring-1 ring-line ring-inset placeholder:text-ink-500 focus:ring-accent-500"
+      />
+      {!rows ? <p className="text-ink-400">{t("poe2.loading")}</p> : null}
+      {rows && shown.length === 0 ? <p className="text-ink-400">{t("poe2.cxEmpty")}</p> : null}
+      <ul className="flex flex-col">
+        {shown.map((row) => (
+          <li key={row.id} className="flex items-center justify-between gap-2 py-0.5 odd:bg-[var(--ui-row-alt)]">
+            <span className="truncate text-rarity-currency">{row.name}</span>
+            <span className="flex shrink-0 items-center gap-2">
+              <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} className="text-ink-100" />
+              <Change value={row.change24} className="w-12 text-right" />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {divineEx ? <p className="border-t border-line pt-1 text-ink-400">{t("poe2.cxDivineIs", { value: format(divineEx) })}</p> : null}
+    </PanelBody>
+  );
+}

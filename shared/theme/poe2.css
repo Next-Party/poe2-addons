@@ -1,0 +1,76 @@
+/*
+  As cores da interface dos addons, tiradas do tema "poe2" do Next-Party/overlay (vendor/overlay-kit/temas/poe2), que é a
+  fonte de todas: aqui só se dá nome aos tons que as classes usam (--ui-*). Quem hospeda manda o tema dele no `init`
+  (as --overlay-* e --poe2-*), e a interface acompanha sem mudar nada aqui. Os tons a mais saem de misturas das cores do
+  tema, para nenhum valor de cor ficar escrito fora dele.
+*/
+:root {
+  --ui-font: var(--overlay-font);
+  --ui-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --ui-canvas: color-mix(in srgb, var(--overlay-panel-bg) 60%, var(--overlay-on-accent));
+  --ui-base-950: var(--overlay-panel-bg);
+  --ui-base-900: var(--overlay-surface);
+  --ui-base-850: var(--overlay-preview-bg);
+  --ui-base-800: var(--overlay-surface-raised);
+  --ui-base-700: color-mix(in srgb, var(--overlay-surface-raised) 90%, var(--overlay-text-muted));
+  --ui-base-600: color-mix(in srgb, var(--overlay-surface-raised) 80%, var(--overlay-text-muted));
+  --ui-base-500: color-mix(in srgb, var(--overlay-surface-raised) 62%, var(--overlay-text-muted));
+
+  --ui-ink-100: var(--overlay-text-strong);
+  --ui-ink-200: var(--overlay-text);
+  --ui-ink-300: var(--overlay-title-text);
+  --ui-ink-400: var(--overlay-text-muted);
+  --ui-ink-500: color-mix(in srgb, var(--overlay-text-muted) 90%, var(--overlay-panel-bg));
+  --ui-ink-600: color-mix(in srgb, var(--overlay-text-muted) 87%, var(--overlay-panel-bg));
+  --ui-ink-700: color-mix(in srgb, var(--overlay-text-muted) 84%, var(--overlay-panel-bg));
+
+  --ui-accent-300: color-mix(in srgb, var(--overlay-accent) 70%, var(--overlay-text-strong));
+  --ui-accent-400: var(--overlay-accent);
+  --ui-accent-500: color-mix(in srgb, var(--overlay-accent) 60%, var(--overlay-accent-strong));
+  --ui-accent-600: color-mix(in srgb, var(--overlay-accent) 30%, var(--overlay-accent-strong));
+  --ui-on-accent: var(--overlay-on-accent);
+
+  --ui-brand-300: var(--ui-accent-300);
+  --ui-brand-400: var(--overlay-accent);
+  --ui-brand-500: var(--overlay-accent-strong);
+  --ui-brand-600: color-mix(in srgb, var(--overlay-accent-strong) 85%, var(--overlay-panel-bg));
+
+  --ui-danger-400: var(--overlay-danger);
+  --ui-danger-500: color-mix(in srgb, var(--overlay-danger) 72%, var(--overlay-panel-bg));
+  --ui-success-300: color-mix(in srgb, var(--overlay-success) 75%, var(--overlay-text-strong));
+  --ui-success-400: var(--overlay-success);
+  --ui-success-500: color-mix(in srgb, var(--overlay-success) 85%, var(--overlay-panel-bg));
+  --ui-warning-400: var(--overlay-warning);
+
+  --ui-line: var(--overlay-line);
+  --ui-line-strong: var(--overlay-line-strong);
+  /* As linhas pares das listas, como as do jogo. */
+  --ui-row-alt: var(--overlay-row-alt);
+  --ui-shadow: var(--overlay-shadow);
+  --ui-crumb-edge: color-mix(in srgb, var(--overlay-panel-bg) 35%, transparent);
+
+  --ui-title-font: var(--poe2-title-font);
+  --ui-rarity-normal: var(--poe2-rarity-normal);
+  --ui-rarity-magic: var(--poe2-rarity-magic);
+  --ui-rarity-rare: var(--poe2-rarity-rare);
+  --ui-rarity-unique: var(--poe2-rarity-unique);
+  --ui-rarity-currency: var(--poe2-rarity-currency);
+  --ui-rarity-gem: var(--poe2-rarity-gem);
+
+  --ui-radius-panel: var(--overlay-radius);
+  --ui-radius-shell: var(--overlay-radius);
+  --ui-button-shape: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+
+  /* O fundo dos avatares sem foto, escolhido pelo id: as cores do tema, escurecidas para o texto claro contrastar. */
+  --ui-avatar-0: color-mix(in srgb, var(--poe2-rarity-magic) 85%, var(--overlay-panel-bg));
+  --ui-avatar-1: color-mix(in srgb, var(--overlay-warning) 80%, var(--overlay-panel-bg));
+  --ui-avatar-2: color-mix(in srgb, var(--overlay-success) 60%, var(--overlay-panel-bg));
+  --ui-avatar-3: color-mix(in srgb, var(--poe2-rarity-unique) 85%, var(--overlay-panel-bg));
+  --ui-avatar-4: color-mix(in srgb, var(--overlay-accent-strong) 95%, var(--overlay-text-strong));
+  --ui-avatar-5: color-mix(in srgb, var(--poe2-rarity-gem) 70%, var(--poe2-rarity-unique));
+  --ui-avatar-6: color-mix(in srgb, var(--poe2-rarity-currency) 75%, var(--overlay-panel-bg));
+  --ui-avatar-7: color-mix(in srgb, var(--poe2-rarity-rare) 55%, var(--overlay-panel-bg));
+  --ui-avatar-8: color-mix(in srgb, var(--overlay-danger) 70%, var(--overlay-panel-bg));
+  --ui-avatar-9: color-mix(in srgb, var(--poe2-rarity-gem) 85%, var(--overlay-panel-bg));
+}

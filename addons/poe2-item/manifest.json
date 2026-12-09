@@ -1,0 +1,47 @@
+{
+  "id": "poe2-item",
+  "name": "PoE2: consulta do item",
+  "game": "path-of-exile-2",
+  "description": "Copie o item no jogo (Ctrl+C) e aperte o atalho: mostra o valor do que é negociado na Currency Exchange, confere os mods do waystone com a sua lista de perigo e leva os outros itens à busca no site oficial.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "item",
+      "name": "Item",
+      "url": "item.html",
+      "width": 380,
+      "position": {
+        "x": 0.62,
+        "y": 0.2
+      },
+      "settings": [
+        {
+          "id": "compact",
+          "label": "Compacto",
+          "hint": "Sem o gráfico e sem as linhas de quantidade do waystone.",
+          "type": "toggle",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "clipboard.onShortcut",
+    "shortcuts",
+    "overlay"
+  ],
+  "theme": "poe2",
+  "shortcuts": [
+    {
+      "id": "item",
+      "label": {
+        "pt-BR": "Consultar o item copiado",
+        "en": "Look Up the Copied Item",
+        "es": "Consultar el objeto copiado"
+      },
+      "default": "Ctrl+Alt+KeyD"
+    }
+  ]
+}

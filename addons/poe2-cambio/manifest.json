@@ -1,0 +1,59 @@
+{
+  "id": "poe2-cambio",
+  "name": "PoE2: câmbio",
+  "game": "path-of-exile-2",
+  "description": "O valor de moedas, omens, runas, gemas e fragmentos pelo que foi trocado na Currency Exchange do jogo, com gráfico e calculadora; pelo atalho, abre sobre o jogo.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "cambio",
+      "name": "Câmbio",
+      "url": "cambio.html",
+      "width": 420,
+      "position": {
+        "x": 0.5,
+        "y": 0.15
+      },
+      "settings": [
+        {
+          "id": "rows",
+          "label": "Itens na lista",
+          "type": "choice",
+          "default": "8",
+          "options": [
+            {
+              "value": "5",
+              "label": "5"
+            },
+            {
+              "value": "8",
+              "label": "8"
+            },
+            {
+              "value": "12",
+              "label": "12"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "shortcuts",
+    "overlay"
+  ],
+  "theme": "poe2",
+  "shortcuts": [
+    {
+      "id": "cambio",
+      "label": {
+        "pt-BR": "Abrir e fechar o câmbio no jogo",
+        "en": "Open and Close the Exchange in the Game",
+        "es": "Abrir y cerrar el cambio en el juego"
+      },
+      "default": "Ctrl+Alt+KeyX"
+    }
+  ]
+}

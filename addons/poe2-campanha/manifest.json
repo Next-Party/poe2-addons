@@ -1,0 +1,64 @@
+{
+  "id": "poe2-campanha",
+  "name": "PoE2: campanha",
+  "game": "path-of-exile-2",
+  "description": "O guia de leveling área por área: nível, waypoint, chefes, para onde ir depois e a sua nota de cada lugar. Você avança pelo atalho; sobre o jogo, dá para voltar, procurar outra área e escrever a nota.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "campanha",
+      "name": "Campanha",
+      "url": "campanha.html",
+      "width": 300,
+      "position": {
+        "x": 0.98,
+        "y": 0.3
+      },
+      "settings": [
+        {
+          "id": "compact",
+          "label": "Compacto",
+          "hint": "Sem as áreas ligadas; a edição mostra tudo.",
+          "type": "toggle",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "shortcuts",
+    "overlay"
+  ],
+  "theme": "poe2",
+  "shortcuts": [
+    {
+      "id": "next",
+      "label": {
+        "pt-BR": "Avançar para a próxima área",
+        "en": "Advance to the Next Area",
+        "es": "Avanzar a la siguiente zona"
+      },
+      "default": "Ctrl+Alt+PageDown"
+    },
+    {
+      "id": "previous",
+      "label": {
+        "pt-BR": "Voltar para a área anterior",
+        "en": "Back to the Previous Area",
+        "es": "Volver a la zona anterior"
+      },
+      "default": "Ctrl+Alt+PageUp"
+    },
+    {
+      "id": "campaign",
+      "label": {
+        "pt-BR": "Editar a campanha no jogo",
+        "en": "Edit the Campaign in the Game",
+        "es": "Editar la campaña en el juego"
+      },
+      "default": "Ctrl+Alt+KeyG"
+    }
+  ]
+}
