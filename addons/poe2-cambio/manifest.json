@@ -55,10 +55,5 @@
       },
       "default": "Ctrl+Alt+KeyX"
     }
-  ],
-  "access": [
-    "Só o resumo do câmbio, lido no site do addon.",
-    "Um atalho que abre e fecha o painel.",
-    "Um painel sobre o jogo."
   ]
 }
