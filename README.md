@@ -53,7 +53,7 @@ The addons are free and are not part of any paid plan: GGG does not allow its co
 
 ## The site
 
-The site root (poe2.nextpartyapp.com) is the addon catalog, and `/<id>/` is each addon's guide, with a test of the addon running in the browser. The HTML is generated at build time from `jogo.json`, the manifests and each addon's `GUIA.md` (`shared/catalog/render.ts`). In the test, the addon pages open with `?demo=1`: they use the example host, store in the tab's `sessionStorage` (not `localStorage`), and buttons stand in for the keys and the copied item.
+The site root (poe2.nextpartyapp.com) is the addon catalog, and `/<id>/` is each addon's guide, with a test of the addon running in the browser, inside the real overlay engine (overlay.nextpartyapp.com): the guide plays the part of NextParty (`shared/catalog/demo-host.ts`) and answers with examples. The HTML is generated at build time from `jogo.json`, the manifests and each addon's `GUIA.md` (`shared/catalog/render.ts`). In the test, the addon pages open with `?demo=1`: they store in the tab's `sessionStorage` (not `localStorage`), and buttons stand in for the keys and the copied item.
 
 ## Running on your machine
 

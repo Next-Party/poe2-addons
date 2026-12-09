@@ -53,7 +53,7 @@ Os addons são grátis e ficam fora de qualquer plano pago: a GGG não permite q
 
 ## O site
 
-A raiz do site (poe2.nextpartyapp.com) é o catálogo dos addons, e `/<id>/` é o guia de cada um, com um teste do addon rodando no navegador. O HTML sai pronto no build, do `jogo.json`, dos manifestos e do `GUIA.md` de cada addon (`shared/catalog/render.ts`). No teste, as páginas do addon abrem com `?demo=1`: usam o host de exemplo, guardam no `sessionStorage` da aba (não no `localStorage`) e os botões fazem o papel das teclas e do item copiado.
+A raiz do site (poe2.nextpartyapp.com) é o catálogo dos addons, e `/<id>/` é o guia de cada um, com um teste do addon rodando no navegador, dentro do motor do overlay de verdade (overlay.nextpartyapp.com): o guia faz o papel do NextParty (`shared/catalog/demo-host.ts`) e responde com exemplos. O HTML sai pronto no build, do `jogo.json`, dos manifestos e do `GUIA.md` de cada addon (`shared/catalog/render.ts`). No teste, as páginas do addon abrem com `?demo=1`: guardam no `sessionStorage` da aba (não no `localStorage`) e os botões fazem o papel das teclas e do item copiado.
 
 ## Rodar na sua máquina
 
