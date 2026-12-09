@@ -276,7 +276,7 @@ ${shortcutsTable(manifest.shortcuts ?? [])}
 </div>
 <section id="testar" class="flex scroll-mt-6 flex-col gap-3">
   <h2 class="font-display text-xl font-bold text-ink-100">Testar aqui</h2>
-  <p class="max-w-3xl text-sm leading-relaxed text-ink-400">É o addon de verdade, rodando no navegador com dados de exemplo no lugar do jogo e da sala de voz. Os botões fazem o papel das teclas. O que você mudar fica só nesta aba.</p>
+  <p class="max-w-3xl text-sm leading-relaxed text-ink-400">É o addon de verdade, no mesmo motor do overlay que fica sobre o jogo, com dados de exemplo no lugar do jogo e da sala de voz. Os botões fazem o papel das teclas. O que você mudar fica só nesta aba.</p>
   <div id="demo" data-demo="${escapeHtml(JSON.stringify(demoConfig(manifest)))}"><noscript><p class="text-sm text-ink-400">O teste precisa de JavaScript.</p></noscript></div>
 </section>
 ${footer(game, "../")}
