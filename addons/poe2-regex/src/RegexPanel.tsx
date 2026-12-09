@@ -12,8 +12,8 @@ import { REGEX_CLOSE, REGEX_OPEN } from "./RegexWatch";
 const close = () => sendTo("background", { type: REGEX_CLOSE });
 
 const SAMPLE: readonly SavedRegex[] = [
-  { id: "a", name: "Botas de velocidade", text: '"([3-9]\\d|\\d{3,})% increased mov" "y: rare"' },
-  { id: "b", name: "Resistência", text: '"([3-9]\\d|\\d{3,})% to (fire|cold|lig)"' },
+  { id: "a", name: "Botas de velocidade", text: '"y: r" "s: boo" "[3-9].% i.+mov"' },
+  { id: "b", name: "Waystones T15+", text: '"er 1[5-6]\\)" "!m p|r l|corr"' },
 ];
 
 /**

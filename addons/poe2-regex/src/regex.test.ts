@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { atLeast, buildRegex, EMPTY_SELECTION, MAX_LENGTH, readSaved } from "./regex";
+import { atLeast, between, buildRegex, buildWaystoneRegex, EMPTY_SELECTION, EMPTY_WAYSTONE, MAX_LENGTH, mergeTerms, readSaved, type WaystoneMod } from "./regex";
 
-const matches = (min: number, value: number) => new RegExp(atLeast(min)).test(`+${value} to`);
+/** O regex bate na linha como a busca do jogo: sem diferença de maiúscula. */
+const hits = (regex: string, line: string) => new RegExp(regex, "i").test(line);
 
 describe("número mínimo", () => {
-  it("acha só o que é maior ou igual", () => {
-    for (const min of [1, 7, 10, 25, 29, 30, 99, 100, 155, 999]) {
-      for (let value = 0; value <= 1200; value += 1) expect(matches(min, value), `${value} >= ${min}`).toBe(value >= min);
+  it("acha só o que é maior ou igual, com letra fixa depois", () => {
+    for (const min of [1, 7, 10, 15, 25, 29, 30, 99, 100, 155, 999]) {
+      const regex = `${atLeast(min)} to`;
+      for (let value = 0; value <= 999; value += 1) expect(hits(regex, `+${value} to maximum Life`), `${value} >= ${min}`).toBe(value >= min);
     }
+  });
+
+  it("sem três dígitos quando a linha não passa de 99", () => {
+    expect(atLeast(30, 99)).toBe("[3-9].");
+    expect(atLeast(25, 99)).toBe("([3-9].|2[5-9])");
   });
 
   it("zero ou nada vira qualquer número", () => {
@@ -15,23 +22,58 @@ describe("número mínimo", () => {
   });
 
   it("fica curto", () => {
-    expect(atLeast(25)).toBe("([3-9]\\d|2[5-9]|\\d{3,})");
-    expect(atLeast(10)).toBe("([1-9]\\d|\\d{3,})");
+    expect(atLeast(30)).toBe("([3-9].|\\d..)");
+    expect(atLeast(25)).toBe("([3-9].|2[5-9]|\\d..)");
+    expect(atLeast(150)).toBe("([2-9]..|1[5-9].)");
   });
 });
 
-describe("regex da busca", () => {
-  it("cada termo entre aspas quando precisa de todos", () => {
-    const text = buildRegex({ ...EMPTY_SELECTION, wanted: { movement: 30, rare: null } });
-    expect(text).toBe('"([3-9]\\d|\\d{3,})% increased mov" "y: rare"');
+describe("faixa de números", () => {
+  it("acha só os de dentro", () => {
+    for (const [low, high] of [
+      [1, 16],
+      [15, 16],
+      [3, 12],
+      [10, 10],
+    ] as const) {
+      const regex = `er ${between(low, high)}\\)`;
+      for (let tier = 1; tier <= 16; tier += 1) expect(hits(regex, `Waystone (Tier ${tier})`), `${tier} em ${low}-${high}`).toBe(tier >= low && tier <= high);
+    }
   });
 
-  it("um grupo só com | quando basta um", () => {
-    expect(buildRegex({ ...EMPTY_SELECTION, mode: "any", wanted: { fire: 30, cold: 30 } })).toBe('"([3-9]\\d|\\d{3,})% to fire r|([3-9]\\d|\\d{3,})% to cold r"');
+  it("fica curto", () => {
+    expect(between(15, 16)).toBe("1[5-6]");
+    expect(between(1, 16)).toBe("([1-9]|1[0-6])");
+  });
+});
+
+describe("junção", () => {
+  it("junta os de mesmo começo e fim e deixa o resto", () => {
+    expect(
+      mergeTerms([
+        { text: "re res", join: ["", "re", " res"] },
+        { text: "x" },
+        { text: "ld res", join: ["", "ld", " res"] },
+      ]),
+    ).toEqual(["(re|ld) res", "x"]);
+  });
+});
+
+describe("regex dos itens", () => {
+  it("cada termo entre aspas quando precisa de todos", () => {
+    expect(buildRegex({ ...EMPTY_SELECTION, wanted: { movement: 30, rare: null } })).toBe('"y: r" "[3-9].% i.+mov"');
+  });
+
+  it("raridade e tipo de item sempre num trecho só", () => {
+    expect(buildRegex({ ...EMPTY_SELECTION, wanted: { rare: null, magic: null, boots: null, gloves: null } })).toBe('"y: (r|m)" "s: (boo|gl)"');
+  });
+
+  it("resistência sem mínimo junta com as outras quando basta um", () => {
+    expect(buildRegex({ ...EMPTY_SELECTION, mode: "any", wanted: { fire: 0, cold: 0, lightning: 0 } })).toBe('"(re|ld|ng) res"');
   });
 
   it("os excluídos vão num grupo com !", () => {
-    expect(buildRegex({ ...EMPTY_SELECTION, wanted: { rare: null }, excluded: ["corrupted"] })).toBe('"y: rare" "!corru"');
+    expect(buildRegex({ ...EMPTY_SELECTION, wanted: { rare: null }, excluded: ["corrupted"] })).toBe('"y: r" "!corr"');
   });
 
   it("o texto livre entra sem aspas", () => {
@@ -42,9 +84,53 @@ describe("regex da busca", () => {
     expect(buildRegex(EMPTY_SELECTION)).toBe("");
   });
 
+  it("os termos acham a linha do jogo", () => {
+    const cases: [Record<string, number | null>, string][] = [
+      [{ life: 70 }, "+85 to maximum Life"],
+      [{ fire: 30 }, "+34% to Fire Resistance"],
+      [{ movement: 25 }, "30% increased Movement Speed"],
+      [{ str: 15 }, "+18 to Strength"],
+      [{ dex: 15 }, "+16 to all Attributes"],
+      [{ spirit: 30 }, "+42 to Spirit"],
+      [{ itemLevel: 75 }, "Item Level: 81"],
+      [{ crit: 20 }, "25% increased Critical Hit Chance"],
+      [{ boots: null }, "Item Class: Boots"],
+    ];
+    for (const [wanted, line] of cases) {
+      const text = buildRegex({ ...EMPTY_SELECTION, wanted });
+      expect(hits(text.slice(1, -1), line), `${text} em ${line}`).toBe(true);
+    }
+  });
+
   it("um conjunto comum cabe na caixa do jogo", () => {
-    const text = buildRegex({ ...EMPTY_SELECTION, wanted: { life: 70, fire: 30, cold: 30, lightning: 30, movement: 25 }, excluded: ["corrupted"] });
+    const text = buildRegex({ ...EMPTY_SELECTION, wanted: { life: 70, fire: 30, cold: 30, lightning: 30, movement: 25, rare: null, boots: null }, excluded: ["corrupted"] });
+    expect(text.length).toBeLessThanOrEqual(130);
     expect(text.length).toBeLessThanOrEqual(MAX_LENGTH);
+  });
+});
+
+const MODS: WaystoneMod[] = [
+  { id: "fire", text: "Monsters deal #% of Damage as Extra Fire", prefix: true, short: "a f" },
+  { id: "resist", text: "#% maximum Player Resistances", prefix: false, short: "m p" },
+  { id: "life", text: "#% more Monster Life", prefix: true, short: "r l" },
+];
+
+describe("regex dos waystones", () => {
+  it("tier, números, raridade e mods", () => {
+    const text = buildWaystoneRegex({ ...EMPTY_WAYSTONE, tierMin: 15, rarity: 50, packSize: 20, rarities: ["rare"], avoid: ["resist", "life"], want: ["fire"] }, MODS);
+    expect(text).toBe('"er 1[5-6]\\)" "m rar.*([5-9].|\\d..)%" "k s.*([2-9].|\\d..)%" "y: r" "a f" "!m p|r l"');
+  });
+
+  it("sem filtro é vazio", () => {
+    expect(buildWaystoneRegex(EMPTY_WAYSTONE, MODS)).toBe("");
+  });
+
+  it("sem corrompidos entra no grupo do !", () => {
+    expect(buildWaystoneRegex({ ...EMPTY_WAYSTONE, corrupted: "no", avoid: ["life"] }, MODS)).toBe('"!r l|corr"');
+  });
+
+  it("precisa de todos os mods quando pede", () => {
+    expect(buildWaystoneRegex({ ...EMPTY_WAYSTONE, wantMode: "all", want: ["fire", "life"] }, MODS)).toBe('"a f" "r l"');
   });
 });
 

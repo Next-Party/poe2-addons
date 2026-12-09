@@ -4,7 +4,9 @@
   - zones.json: as áreas da campanha e dos interlúdios na ordem da rota (scripts/campaign-route.json), com o nível, a
     cidade, o waypoint, os chefes, as ligações e, da rota, o que é opcional, as recompensas, os chefes e uma dica.
   - crafting.json: as bases de equipamento e os mods que podem nascer nelas (prefixo, sufixo e os da Desecration), para o
-    simulador de craft.
+    simulador de craft;
+  - waystones.json: os mods de waystone (a primeira linha de cada um, a do perigo) com o trecho mais curto que só ela
+    tem, para o regex da busca.
 
   A fonte é o RePoE (github.com/repoe-fork/repoe-fork), projeto da comunidade que publica os dados do PoE2 em JSON.
   Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes em português e espanhol vêm de
@@ -12,6 +14,7 @@
 */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { shortestUnique, withHash } from "./lib/short-terms.ts";
 
 const SOURCE = "https://repoe-fork.github.io/poe2";
 const out = join(resolve(import.meta.dirname, ".."), "public", "data");
@@ -269,4 +272,37 @@ mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "crafting.json"), JSON.stringify({ source, tags, classes, mods }));
 writeFileSync(join(out, "items.json"), JSON.stringify({ source, items }));
 writeFileSync(join(out, "zones.json"), JSON.stringify({ source, acts }));
-console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes.`);
+/** As linhas fixas do waystone no jogo, que o trecho de um mod não pode repetir. */
+const WAYSTONE_LINES = [
+  "Item Class: Waystones",
+  "Rarity: Rare",
+  "Rarity: Magic",
+  "Rarity: Normal",
+  "Waystone (Tier #)",
+  "Waystone Tier: #",
+  "Revives Available: #",
+  "Item Rarity: +#%",
+  "Pack Size: +#%",
+  "Monster Rarity: +#%",
+  "Monster Effectiveness: +#%",
+  "Waystone Drop Chance: +#%",
+  "Item Level: #",
+  "Corrupted",
+  "Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.",
+];
+const waystoneMods = Object.values(allMods).filter(
+  (mod) =>
+    mod.domain === "area" &&
+    (mod.generation_type === "prefix" || mod.generation_type === "suffix") &&
+    // A maioria nasce pela tag map_key_*; alguns (Armoured, Evasive, as maldições) só pela default.
+    mod.spawn_weights.some((entry) => entry.weight > 0 && (entry.tag.startsWith("map_key") || entry.tag === "default")),
+);
+const waystoneLines = waystoneMods.map((mod) => plainText(mod.text).split("\n").map(withHash));
+const corpus = [...new Set([...waystoneLines.flat(), ...WAYSTONE_LINES.map(withHash)])];
+const waystones = [...new Map(waystoneLines.map((lines, index) => [lines[0]!, waystoneMods[index]!])).entries()]
+  .map(([text, mod]) => ({ id: mod.type, text, prefix: mod.generation_type === "prefix", short: shortestUnique(text, corpus) }))
+  .filter((entry): entry is typeof entry & { short: string } => entry.short !== null)
+  .sort((a, b) => a.text.localeCompare(b.text));
+writeFileSync(join(out, "waystones.json"), JSON.stringify({ source, mods: waystones }));
+
+console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes, ${waystones.length} mods de waystone.`);
