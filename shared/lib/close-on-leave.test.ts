@@ -32,4 +32,19 @@ describe("closeOnLeave", () => {
     window.dispatchEvent(new Event("blur"));
     expect(close).toHaveBeenCalledTimes(1);
   });
+
+  it("recolhido no motor (quadro sem altura): o clique em Abrir não fecha o painel", () => {
+    const close = vi.fn();
+    const height = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 0 });
+    const stop = closeOnLeave(close);
+    window.dispatchEvent(new Event("blur"));
+    expect(close).not.toHaveBeenCalled();
+    // Aberto de novo (o quadro voltou a ter altura): voltar ao jogo fecha, como sempre.
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 300 });
+    window.dispatchEvent(new Event("blur"));
+    expect(close).toHaveBeenCalledTimes(1);
+    stop();
+    if (height) Object.defineProperty(window, "innerHeight", height);
+  });
 });

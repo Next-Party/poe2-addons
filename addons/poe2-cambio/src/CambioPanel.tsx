@@ -3,7 +3,7 @@ import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
 import { closeOnLeave } from "@shared/lib/close-on-leave";
-import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
+import { isPreview, useOverlayEditing, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { DIVINE } from "@shared/lib/poe2-cx";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -21,15 +21,18 @@ export function CambioPanel() {
   const t = useT();
   const format = useAmountFormat();
   const preview = useMemo(isPreview, []);
-  const open = useFromBackground(CAMBIO_OPEN, false) || preview;
+  const live = useFromBackground(CAMBIO_OPEN, false) && !preview;
+  // No editor do overlay o câmbio aparece mesmo fechado, para a pessoa ver onde e de que tamanho ele abre.
+  const editing = useOverlayEditing();
+  const open = live || preview || editing;
   const limit = Number(usePanelOption<string>("rows", "8")) || 8;
   const { rows, byId, divine } = useCambio();
   const [search, setSearch] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  usePanelClose(close, open && !preview);
+  usePanelClose(close, live);
 
   useEffect(() => {
-    if (!open || preview) return;
+    if (!live) return;
     // Aberto, o câmbio é para usar: pega o mouse e o teclado e já deixa a busca pronta.
     desktopOverlayInteract(true);
     input.current?.focus();
@@ -39,7 +42,7 @@ export function CambioPanel() {
       stop();
       desktopOverlayInteract(false);
     };
-  }, [open, preview]);
+  }, [live]);
 
   const shown = useMemo(() => (rows ? sortRows(filterRows(rows, "all", search), "volume").slice(0, limit) : []), [rows, search, limit]);
   if (!open) return null;

@@ -69,3 +69,18 @@ export function usePanelClose(onClose: () => void, enabled: boolean): void {
     }
   }, [enabled]);
 }
+
+function subscribeEditing(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-overlay-editing"] });
+  return () => observer.disconnect();
+}
+
+/**
+ * O editor do overlay está aberto (o kit marca `data-overlay-editing` no documento do painel). O painel que só tem
+ * conteúdo pelo atalho mostra o exemplo enquanto isso: quem arruma a tela vê o tamanho e o que vai aparecer ali, e não
+ * um quadro vazio.
+ */
+export function useOverlayEditing(): boolean {
+  return useSyncExternalStore(subscribeEditing, () => document.documentElement.dataset.overlayEditing === "true");
+}
