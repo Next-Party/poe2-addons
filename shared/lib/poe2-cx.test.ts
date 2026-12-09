@@ -62,6 +62,28 @@ describe("priceHour", () => {
     expect(divine).toMatchObject({ lo: 1000, hi: 5000, stock: 3 });
   });
 
+  it("lê a faixa e o estoque só do par contra a referência, não de quem paga com o item", () => {
+    const hour = priceHour([
+      {
+        ...market("Standard", DIVINE, 100, EXALTED, 200_000),
+        lowest_stock: { [DIVINE]: 40, [EXALTED]: 1_000_000 },
+        lowest_ratio: { [DIVINE]: 1, [EXALTED]: 2500 },
+        highest_ratio: { [DIVINE]: 1, [EXALTED]: 1500 },
+      },
+      // O Mirror pago em Divine: 5 milhões de Divine oferecidos e taxa de 13 mil não são do Divine.
+      {
+        ...market("Standard", "Metadata/Items/Currency/CurrencyDuplicate", 8, DIVINE, 102_054),
+        lowest_stock: { "Metadata/Items/Currency/CurrencyDuplicate": 14, [DIVINE]: 5_089_023 },
+        lowest_ratio: { "Metadata/Items/Currency/CurrencyDuplicate": 1, [DIVINE]: 12_999 },
+        highest_ratio: { "Metadata/Items/Currency/CurrencyDuplicate": 1, [DIVINE]: 12_341 },
+      },
+    ]);
+    expect(hour.Standard![DIVINE]).toMatchObject({ lo: 1500, hi: 2500, stock: 40 });
+    const mirror = hour.Standard!["Metadata/Items/Currency/CurrencyDuplicate"]!;
+    expect(mirror.lo).toBeCloseTo(12_341 * 2000);
+    expect(mirror.stock).toBe(14);
+  });
+
   it("guarda o estoque de par sem troca e não inventa faixa com taxa zero", () => {
     const hour = priceHour([
       market("Standard", DIVINE, 10, EXALTED, 4000),
@@ -105,13 +127,27 @@ describe("summarizeLeague", () => {
     expect(file.items[OMEN]?.hist.every((value) => value === null)).toBe(true);
   });
 
-  it("leva a faixa das últimas 6 horas e o estoque da hora mais nova", () => {
+  it("leva a faixa e o estoque da hora mais recente com troca", () => {
     const withRange = new Map<number, CxHour>([
-      [latest, { Standard: { [DIVINE]: { ex: 400, vol: 10, lo: 380, hi: 420, stock: 7 } } }],
-      [latest - H, { Standard: { [DIVINE]: { ex: 390, vol: 10, lo: 350, hi: 410, stock: 9 } } }],
-      [latest - 10 * H, { Standard: { [DIVINE]: { ex: 300, vol: 10, lo: 100, hi: 900 } } }],
+      [latest - H, { Standard: { [DIVINE]: { ex: 400, vol: 10, lo: 380, hi: 420, stock: 7 } } }],
+      [latest - 2 * H, { Standard: { [DIVINE]: { ex: 390, vol: 10, lo: 350, hi: 410, stock: 9 } } }],
     ]);
-    expect(summarizeLeague("Standard", withRange, latest)!.items[DIVINE]).toMatchObject({ lo: 350, hi: 420, stock: 7 });
+    expect(summarizeLeague("Standard", withRange, latest)!.items[DIVINE]).toMatchObject({ lo: 380, hi: 420, stock: 7 });
+  });
+
+  it("não mostra faixa longe do valor (o mercado mudou de uma hora para outra)", () => {
+    const moved = new Map<number, CxHour>([
+      [latest, { Standard: { [CHAOS]: { ex: 2, vol: 50, lo: 2, hi: 2 } } }],
+      [latest - H, { Standard: { [CHAOS]: { ex: 40, vol: 900 } } }],
+    ]);
+    expect(summarizeLeague("Standard", moved, latest)!.items[CHAOS]!.lo).toBeUndefined();
+  });
+
+  it("não mostra faixa larga demais (uma ordem avulsa a preço absurdo)", () => {
+    const wide = new Map<number, CxHour>([[latest, { Standard: { [CHAOS]: { ex: 200, vol: 50_000, lo: 50, hi: 2000, stock: 4 } } }]]);
+    const item = summarizeLeague("Standard", wide, latest)!.items[CHAOS]!;
+    expect(item.lo).toBeUndefined();
+    expect(item.stock).toBe(4);
   });
 
   it("nula para liga sem nenhuma hora", () => {
