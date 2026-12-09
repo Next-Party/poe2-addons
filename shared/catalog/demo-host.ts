@@ -47,7 +47,7 @@ const VOICE = {
  */
 function sessionLayout(keys: string[]): LayoutStorage {
   const key = "demo.overlay.layout";
-  const start = Object.fromEntries(keys.map((panel, index) => [panel, { x: 0.03, y: 0.06 + index * 0.3 }]));
+  const start = Object.fromEntries(keys.map((panel, index) => [panel, { x: 0.03, y: 0.12 + index * 0.3 }]));
   return {
     read: () => sessionStorage.getItem(key) ?? JSON.stringify(start),
     write: (layout) => sessionStorage.setItem(key, layout),

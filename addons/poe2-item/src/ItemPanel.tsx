@@ -2,7 +2,7 @@ import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
 import { closeOnLeave } from "@shared/lib/close-on-leave";
-import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
+import { isPreview, useOverlayEditing, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { SAMPLE_WAYSTONE } from "@shared/lib/poe2-samples";
 import { useEffect, useMemo } from "react";
@@ -20,12 +20,15 @@ export function ItemPanel() {
   const preview = useMemo(isPreview, []);
   const live = useFromBackground<LookupState | null>(ITEM_LOOKUP, null);
   const compact = usePanelOption("compact", false);
-  const lookup = preview ? { text: SAMPLE_WAYSTONE, at: "", open: true } : live;
+  // No editor do overlay, sem item aberto, vale o exemplo: a pessoa vê onde e de que tamanho a consulta aparece.
+  const editing = useOverlayEditing();
+  const liveOpen = !preview && live?.open === true;
+  const lookup = preview || (editing && !liveOpen) ? { text: SAMPLE_WAYSTONE, at: "", open: true } : live;
   const open = lookup?.open === true;
-  usePanelClose(close, open && !preview);
+  usePanelClose(close, liveOpen);
 
   useEffect(() => {
-    if (!open || preview) return;
+    if (!liveOpen) return;
     desktopOverlayInteract(true);
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
     // Voltar ao jogo fecha; arrastar pelo cabeçalho do card, não.
@@ -36,7 +39,7 @@ export function ItemPanel() {
       window.removeEventListener("keydown", onKey);
       desktopOverlayInteract(false);
     };
-  }, [open, preview, lookup?.at]);
+  }, [liveOpen, lookup?.at]);
 
   if (!lookup || !open) return null;
   return (
