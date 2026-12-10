@@ -3,7 +3,7 @@ import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
 import { useT } from "@shared/i18n";
 import { closeOnLeave } from "@shared/lib/close-on-leave";
-import { isPreview, useOverlayEditing, usePanelClose, usePanelOption } from "@shared/lib/panel";
+import { isPreview, useOverlayEditing, usePanelClose, usePanelList, usePanelOption, useShowRows } from "@shared/lib/panel";
 import { sendTo, useFromBackground } from "@shared/lib/page-messages";
 import { DIVINE } from "@shared/lib/poe2-cx";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +13,13 @@ import { CAMBIO_CLOSE, CAMBIO_OPEN } from "./CambioWatch";
 import { useCambio } from "./CambioView";
 
 const close = () => sendTo("background", { type: CAMBIO_CLOSE });
+
+/** O máximo de "Itens visíveis" no manifesto: lá ele é "Todos", e a lista não rola. */
+const ALL_ROWS = 30;
+/** Quantos itens a lista desenha no máximo, mesmo com "Todos": o resto a busca acha. */
+const MAX_LISTED = 200;
+/** O que vai ao lado do item, como no manifesto (`colunas`). */
+const DEFAULT_COLUMNS = ["preco", "variacao"] as const;
 
 /**
  * O câmbio sobre o jogo: abre pelo atalho, já com a busca pronta para digitar, e mostra os itens mais negociados (ou os
@@ -26,7 +33,12 @@ export function CambioPanel() {
   // No editor do overlay o câmbio aparece mesmo fechado, para a pessoa ver onde e de que tamanho ele abre.
   const editing = useOverlayEditing();
   const open = live || preview || editing;
-  const limit = Number(usePanelOption<string>("rows", "8")) || 8;
+  // Opções do cartão: o que vai ao lado do item, quantos aparecem de uma vez (o resto rola), favoritos e o rodapé.
+  const columns = usePanelList("colunas", DEFAULT_COLUMNS);
+  const visible = usePanelOption("linhas", 8);
+  const favoritesOn = usePanelOption("favoritos", true);
+  const showDivine = usePanelOption("divine", true);
+  const list = useRef<HTMLUListElement>(null);
   const { rows, byId, divine } = useCambio();
   const [search, setSearch] = useState("");
   const { favorites } = useFavorites();
@@ -50,8 +62,9 @@ export function CambioPanel() {
   const shown = useMemo(() => {
     if (!rows) return [];
     const sorted = sortRows(filterRows(rows, "all", search), "volume");
-    return (search.trim() ? sorted : favoritesFirst(sorted, favorites)).slice(0, limit);
-  }, [rows, search, limit, favorites]);
+    return (search.trim() || !favoritesOn ? sorted : favoritesFirst(sorted, favorites)).slice(0, MAX_LISTED);
+  }, [rows, search, favorites, favoritesOn]);
+  useShowRows(list, visible >= ALL_ROWS ? 0 : visible, [shown, columns, open]);
   if (!open) return null;
   const divineEx = byId.get(DIVINE)?.ex;
 
@@ -65,11 +78,12 @@ export function CambioPanel() {
         onKeyDown={(event) => event.key === "Escape" && close()}
         placeholder={t("poe2.cxSearch")}
         aria-label={t("poe2.cxSearch")}
-        className="h-8 rounded-md bg-base-800 px-2 text-xs text-ink-100 ring-1 ring-line ring-inset placeholder:text-ink-500 focus:ring-accent-500"
+        // Largura mínima da busca: com a largura automática, o painel não encolhe enquanto carrega ou sem resultado.
+        className="h-8 min-w-64 rounded-md bg-base-800 px-2 text-xs text-ink-100 ring-1 ring-line ring-inset placeholder:text-ink-500 focus:ring-accent-500"
       />
       {!rows ? <p className="text-ink-400">{t("poe2.loading")}</p> : null}
       {rows && shown.length === 0 ? <p className="text-ink-400">{t("poe2.cxEmpty")}</p> : null}
-      <ul className="flex flex-col">
+      <ul ref={list} className="flex flex-col">
         {shown.map((row) => (
           <li key={row.id} className="flex items-center justify-between gap-2 py-0.5 odd:bg-[var(--ui-row-alt)]">
             <span className="truncate text-rarity-currency">
@@ -77,13 +91,13 @@ export function CambioPanel() {
               {row.name}
             </span>
             <span className="flex shrink-0 items-center gap-2">
-              <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} className="text-ink-100" />
-              <Change value={row.change24} className="w-12 text-right" />
+              {columns.includes("preco") ? <Price ex={row.ex} divine={row.id === DIVINE ? null : divine} className="text-ink-100" /> : null}
+              {columns.includes("variacao") ? <Change value={row.change24} className="w-12 text-right" /> : null}
             </span>
           </li>
         ))}
       </ul>
-      {divineEx ? <p className="border-t border-line pt-1 text-ink-400">{t("poe2.cxDivineIs", { value: format(divineEx) })}</p> : null}
+      {divineEx && showDivine ? <p className="border-t border-line pt-1 text-ink-400">{t("poe2.cxDivineIs", { value: format(divineEx) })}</p> : null}
     </PanelBody>
   );
 }

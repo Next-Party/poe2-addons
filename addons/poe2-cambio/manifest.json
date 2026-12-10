@@ -17,24 +17,51 @@
       },
       "settings": [
         {
-          "id": "rows",
-          "label": "Itens na lista",
-          "type": "choice",
-          "default": "8",
+          "id": "colunas",
+          "label": "Ao lado do item",
+          "type": "multi",
+          "default": [
+            "preco",
+            "variacao"
+          ],
           "options": [
             {
-              "value": "5",
-              "label": "5"
+              "value": "preco",
+              "label": "Preço",
+              "hint": "Em Exalted, ou em Divine quando passa de um."
             },
             {
-              "value": "8",
-              "label": "8"
-            },
-            {
-              "value": "12",
-              "label": "12"
+              "value": "variacao",
+              "label": "Variação do dia",
+              "hint": "Quanto o preço mudou nas últimas 24 horas."
             }
           ]
+        },
+        {
+          "id": "linhas",
+          "label": "Itens visíveis",
+          "type": "range",
+          "default": 8,
+          "min": 3,
+          "max": 30,
+          "step": 1,
+          "maxLabel": "Todos",
+          "section": "Lista",
+          "hint": "Quantos aparecem de uma vez; o resto rola dentro do painel."
+        },
+        {
+          "id": "favoritos",
+          "label": "Favoritos primeiro",
+          "type": "toggle",
+          "default": true,
+          "hint": "Sem busca, os favoritos vêm antes dos mais negociados."
+        },
+        {
+          "id": "divine",
+          "label": "Quanto vale o Divine",
+          "type": "toggle",
+          "default": true,
+          "section": "Embaixo"
         }
       ]
     }

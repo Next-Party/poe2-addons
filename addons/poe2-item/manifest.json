@@ -17,11 +17,26 @@
       },
       "settings": [
         {
-          "id": "compact",
-          "label": "Compacto",
-          "hint": "Sem o gráfico e sem as linhas de quantidade do waystone.",
-          "type": "toggle",
-          "default": false
+          "id": "detalhes",
+          "label": "No card",
+          "type": "multi",
+          "default": [
+            "grafico",
+            "atributos"
+          ],
+          "hint": "Sem nenhum, o card fica compacto: só o preço e os mods.",
+          "options": [
+            {
+              "value": "grafico",
+              "label": "Gráfico do preço",
+              "hint": "Os últimos dias do câmbio, para moeda e item negociado lá."
+            },
+            {
+              "value": "atributos",
+              "label": "Atributos do mapa",
+              "hint": "Tamanho dos grupos, raridade, quantidade e revivências."
+            }
+          ]
         }
       ]
     }

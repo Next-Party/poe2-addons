@@ -8,7 +8,7 @@ Saber quanto vale uma moeda, um omen, uma runa ou uma gema sem sair do jogo. O v
 2. A lista começa pelos itens mais negociados, com o valor e a variação do dia. Digite parte do nome para achar um item.
 3. **Esc**, o atalho de novo ou um clique no jogo fecham o câmbio.
 
-Na interface do addon, no NextParty, fica o câmbio completo: os tipos de item (moedas, omens, runas e núcleos, gemas, fragmentos e chaves), a ordem por valor, pelos mais negociados, pela variação do dia ou pelo nome, o gráfico das últimas 24 horas e dos últimos 7 dias e a calculadora. No painel, a opção **Itens na lista** escolhe quantos aparecem.
+Na interface do addon, no NextParty, fica o câmbio completo: os tipos de item (moedas, omens, runas e núcleos, gemas, fragmentos e chaves), a ordem por valor, pelos mais negociados, pela variação do dia ou pelo nome, o gráfico das últimas 24 horas e dos últimos 7 dias e a calculadora. No cartão de opções do painel, **Ao lado do item** escolhe as colunas (preço e variação do dia), **Itens visíveis** quantos aparecem de uma vez (o resto rola dentro do painel), e dá para tirar os favoritos do topo e o valor do Divine de baixo. O painel abre na largura das colunas escolhidas.
 
 ## Como ler o valor
 

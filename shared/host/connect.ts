@@ -6,6 +6,11 @@ export interface PageIdentity {
   addon: string;
   role: PageRole;
   panel?: string;
+  /**
+   * Painel que abre exatamente na largura que o conteúdo pede (colunas e linhas que a pessoa escolhe no cartão de
+   * opções), nunca mais estreito que a barra de título, até a pessoa puxar a borda.
+   */
+  autoWidth?: boolean;
 }
 
 /**
