@@ -58,6 +58,7 @@ function sessionLayout(keys: string[]): LayoutStorage {
 const DEMO_ROOT = { id: "demo", path: "C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2 (exemplo)", label: "Path of Exile 2 (exemplo)" };
 const DEMO_LOG =
   '2026/12/10 20:00:00 1 abc [INFO Client 1] Generating level 1 area "G1_1" with seed 1\r\n' +
+  "2026/12/10 20:10:00 3 abc [INFO Client 1] : Bruno (Witch) is now level 12\r\n" +
   "2026/12/10 20:40:00 2 abc [INFO Client 1] : Ana (Ranger) is now level 32\r\n";
 
 type Listener = { from: string; id?: string };

@@ -4,7 +4,7 @@ import { locateLog, type LogState } from "@shared/lib/poe2-log";
 import { Button } from "@shared/ui/Button";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
-import { useCharacterLevel } from "./build-store";
+import { useBuildCharacter, useCharacterLevel } from "./build-store";
 import { type BuildPhases, type PhaseEntry, phaseFor } from "./pob";
 import { levelText, PhaseView, rangeText } from "./PhaseView";
 
@@ -50,6 +50,7 @@ function PhaseList({ title, list, current }: { title: string; list: readonly Pha
 export function PhaseSection({ phases }: { phases: BuildPhases }) {
   const t = useT();
   const [level, setLevel] = useCharacterLevel();
+  const { character, seen, choose } = useBuildCharacter();
   const log = useLogPlace();
   const [typed, setTyped] = useState("");
   const value = level?.level ?? null;
@@ -67,6 +68,31 @@ export function PhaseSection({ phases }: { phases: BuildPhases }) {
 
       <div className="flex flex-wrap items-end gap-3">
         <p className="text-sm text-ink-200">{level ? levelText(t, level) : t("poe2.phaseNoLevel")}</p>
+        {Object.keys(seen).length > 0 ? (
+          <label className="flex items-center gap-2 text-xs text-ink-300">
+            {t("poe2.phaseCharacter")}
+            <select
+              value={character ?? ""}
+              onChange={(event) => {
+                const name = event.target.value || null;
+                choose(name);
+                // O nível do escolhido, que o log já mostrou (a página que grava não recebe o aviso do armazenamento).
+                const entry = name ? seen[name] : null;
+                if (name && entry) setLevel({ level: entry.level, character: name, className: entry.className, from: "log", at: entry.at });
+              }}
+              className="h-8 rounded-md bg-base-800 px-2 text-sm text-ink-100 ring-1 ring-line ring-inset focus:ring-accent-500"
+            >
+              <option value="">{t("poe2.phaseCharacterLast")}</option>
+              {Object.entries(seen)
+                .sort((a, b) => b[1].at - a[1].at)
+                .map(([name, entry]) => (
+                  <option key={name} value={name}>
+                    {t("poe2.phaseCharacterOption", { name, cls: entry.className, level: entry.level })}
+                  </option>
+                ))}
+            </select>
+          </label>
+        ) : null}
         <label className="flex items-center gap-2 text-xs text-ink-300">
           {t("poe2.phaseLevelInput")}
           <input
