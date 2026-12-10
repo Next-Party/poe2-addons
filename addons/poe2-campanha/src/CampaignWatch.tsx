@@ -1,24 +1,69 @@
-import { desktopAddonShortcut } from "@shared/host/desktop";
+import { desktopAddonShortcut, desktopGameFiles } from "@shared/host/desktop";
 import { toElectron } from "@shared/host/hotkeys";
 import { useAddonShortcutKey } from "@shared/lib/addon-shortcuts";
 import { sendTo } from "@shared/lib/page-messages";
 import { useZones } from "@shared/lib/poe2-data";
 import { useEffect, useMemo, useRef } from "react";
 import { advance, back, stepsOf } from "./campaign";
-import { readSkipOptional, updateActiveProgress } from "./campaign-store";
+import { readAutoLog, readSkipOptional, updateActiveProgress } from "./campaign-store";
+import { createLogTail, enterArea } from "./game-log";
 
 /** O atalho de editar foi apertado: o painel abre a edição (ou fecha, se já estava aberta). */
 export const CAMPAIGN_EDIT = "campaign.edit";
 
 /**
- * A página de fundo da campanha: ouve os atalhos de avançar, voltar e editar. Avançar e voltar mudam o passo guardado
- * (o painel relê); editar avisa o painel. Os atalhos só mexem na sobreposição: nada vai ao jogo. Não desenha nada.
+ * De quanto em quanto tempo olha se o log cresceu. Um erro solto (o antivírus segurando o arquivo um instante) só faz
+ * tentar de novo, sem perder a posição; vários seguidos (host antigo, pasta sumiu) esquecem a pasta e esperam mais.
+ */
+const LOG_EVERY_MS = 1000;
+const LOG_RETRY_MS = 30_000;
+const LOG_FAILS_TO_RESET = 5;
+
+/**
+ * A página de fundo da campanha: ouve os atalhos de avançar, voltar e editar e acompanha o log do jogo (Client.txt).
+ * Avançar, voltar e entrar numa área nova mudam o passo guardado (o painel relê); editar avisa o painel. Nada vai ao
+ * jogo: os atalhos só mexem na sobreposição e o log só é lido. Não desenha nada.
  */
 export function CampaignWatch() {
   const { data } = useZones();
   const steps = useMemo(() => (data ? stepsOf(data) : []), [data]);
   const latest = useRef(steps);
   latest.current = steps;
+
+  // O log: só lê o que cresceu e só avança (voltar à cidade não desmarca nada). Desligado na interface, nem lê.
+  useEffect(() => {
+    const files = desktopGameFiles();
+    if (!files) return;
+    const tail = createLogTail(files);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let fails = 0;
+    const loop = async () => {
+      let wait = LOG_EVERY_MS;
+      try {
+        if (!readAutoLog() || latest.current.length === 0) {
+          tail.reset();
+        } else {
+          const { areas } = await tail.tick();
+          for (const { area } of areas) updateActiveProgress((progress) => enterArea(latest.current, progress, area, Date.now()));
+        }
+        fails = 0;
+      } catch {
+        fails += 1;
+        if (fails >= LOG_FAILS_TO_RESET) {
+          tail.reset();
+          fails = 0;
+          wait = LOG_RETRY_MS;
+        }
+      }
+      if (!stopped) timer = setTimeout(() => void loop(), wait);
+    };
+    void loop();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, []);
 
   const next = useAddonShortcutKey("next");
   const previous = useAddonShortcutKey("previous");

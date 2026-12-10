@@ -20,8 +20,8 @@ Nenhuma página fala direto com o app: tudo passa pelo host (`shared/host`), pel
 | --- | --- | --- | --- |
 | [`poe2-cambio`](addons/poe2-cambio/manifest.json): câmbio | interface, fundo, painel "Câmbio" | `shortcuts`, `overlay` | O resumo do câmbio, deste mesmo site (`data/cx`). O atalho só abre e fecha o painel. Nada sai do PC. |
 | [`poe2-item`](addons/poe2-item/manifest.json): consulta do item | interface, fundo, painel "Item" | `clipboard.onShortcut`, `shortcuts`, `overlay` | Lê a área de transferência só quando você aperta o atalho, depois de copiar o item no jogo com Ctrl+C. O item fica no PC; a lista de mods perigosos e as últimas consultas também. A busca de equipamento abre no navegador, no site oficial. |
-| [`poe2-build`](addons/poe2-build/manifest.json): build da party | interface, fundo, painel "Party" | `overlay` | O código do Path of Building que você cola fica no PC. Só o resumo (classe, nível, gemas, itens e números) vai a quem está na mesma sala de voz, e só enquanto você estiver nela. |
-| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campanha | interface, fundo, painel "Campanha" | `shortcuts`, `overlay` | As áreas do jogo, deste mesmo site (`data/zones.json`). O passo atual e as suas notas ficam no PC. |
+| [`poe2-build`](addons/poe2-build/manifest.json): build da party | interface, fundo, painéis "Party" e "Fase da build" | `overlay`, `game.files` | O código do Path of Building que você cola fica no PC. O `logs/Client.txt` da pasta do jogo, só para saber o nível do personagem. Só o resumo (classe, nível, gemas, itens e números) vai a quem está na mesma sala de voz, e só enquanto você estiver nela. |
+| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campanha | interface, fundo, painel "Campanha" | `shortcuts`, `overlay`, `game.files` | As áreas do jogo, deste mesmo site (`data/zones.json`), e o `logs/Client.txt` da pasta do jogo, só para saber em que área você entrou. O passo atual e as suas notas ficam no PC. |
 | [`poe2-filtro`](addons/poe2-filtro/manifest.json): filtro da party | interface, fundo | nenhuma | O seu .filter e as suas regras ficam no PC. Só os destaques (nomes de base, cor, som) vão a quem está na mesma sala de voz. O arquivo é baixado; nada é escrito na pasta do jogo. |
 
 O que cada permissão quer dizer (a lista é fechada, e o app nega o que não está no manifesto):
@@ -31,12 +31,13 @@ O que cada permissão quer dizer (a lista é fechada, e o app nega o que não es
 | `clipboard.onShortcut` | Lê a área de transferência só quando você aperta o atalho do addon. |
 | `shortcuts` | Recebe os atalhos do addon: o app lê a tecla e avisa o addon. Nunca manda tecla. |
 | `overlay` | Põe os painéis do addon na janela transparente sobre o jogo. |
+| `game.files` | Lê, na pasta do jogo, só os arquivos que o manifesto declara (a campanha: `logs/Client.txt`). É leitura de arquivo: o jogo não é aberto nem tocado. |
 
 ## O que nenhum addon faz
 
 Seguindo a política de ferramentas de terceiros da Grinding Gear Games:
 
-- não lê a memória do jogo nem os arquivos do jogo (nem o `Client.txt`);
+- não lê a memória do jogo; dos arquivos dele, só a campanha lê o `Client.txt`, o log que o jogo grava;
 - não injeta código no jogo;
 - não manda tecla nem clique ao jogo: o Ctrl+C é você quem aperta;
 - não lê a tela do jogo;
@@ -49,7 +50,7 @@ Os addons são grátis e ficam fora de qualquer plano pago: a GGG não permite q
 ## De onde vêm os dados
 
 - **Câmbio**: a API pública da Currency Exchange da GGG (`web.poecdn.com/api/currency-exchange/poe2/<hora>`), sem token. Ela não libera chamada direta do navegador e cada hora tem uns 700 KB, então o serviço daqui (`server/cx-sync.ts`) guarda 8 dias de horas e escreve um resumo por liga em `data/cx`. O valor de cada item é a média do que foi trocado de fato (o volume de um lado sobre o do outro), em Exalted Orb, nas últimas 6 horas; os pares sem Exalted entram pelo valor do Divine e do Chaos.
-- **Nomes dos itens e áreas da campanha**: o [RePoE](https://github.com/repoe-fork/repoe-fork), que publica os dados do jogo em JSON (`npm run data` gera `public/data/items.json` e `zones.json`).
+- **Nomes dos itens e áreas da campanha**: o [RePoE](https://github.com/repoe-fork/repoe-fork), que publica os dados do jogo em JSON (`npm run data` gera `public/data/items.json` e `zones.json`). Os nomes oficiais das áreas e dos chefes em português e espanhol saem do cliente do jogo (`npm run names`, com o jogo fechado; grava `scripts/game-names.json`).
 
 ## O site
 

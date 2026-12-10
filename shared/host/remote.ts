@@ -15,6 +15,8 @@ import type {
   EveVoiceState,
   EveVoiceStore,
   OverlayShortcut,
+  GameFileEntry,
+  GameRoot,
 } from "./index";
 import { acceleratorKeys, FALLBACK_SHORTCUTS, formatAccelerator, recorderStep, toElectron } from "./keys";
 import type { AddonPages } from "./pages";
@@ -266,6 +268,15 @@ export async function connectRemote(page: PageIdentity, allowedOrigins?: string[
       overlayInteract: (on: boolean) => {
         if (page.role === "panel") void ask("overlay.interact", { on }).catch(() => undefined);
       },
+      // As pastas do jogo (ADR 0093): o pedido recusado rejeita com o motivo do host, para a página mostrar.
+      gameFiles: () =>
+        inApp && mayRequest(page.addon, "game.files")
+          ? {
+              roots: (choose) => ask<GameRoot[]>("game.files.roots", choose ? { choose: true } : {}),
+              list: (folder, root) => ask<GameFileEntry[]>("game.files.list", { folder, root }),
+              read: (folder, root, name, from) => ask<{ text: string; size: number }>("game.files.read", from === undefined ? { folder, root, name } : { folder, root, name, from }),
+            }
+          : null,
     },
     notify: {
       playNotificationSound: () => void ask("notify.sound").catch(() => undefined),

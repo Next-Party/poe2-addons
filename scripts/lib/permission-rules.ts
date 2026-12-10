@@ -17,6 +17,7 @@ export const CAPABILITIES: { pattern: RegExp; permissions: Permission[]; what: s
   { pattern: /\bdesktopEveClients\b/, permissions: ["game.windows", "shortcuts"], what: "desktopEveClients (janelas do jogo)" },
   { pattern: /\bdesktopEveClientsList\b/, permissions: ["game.windows"], what: "desktopEveClientsList (lista das janelas do jogo)" },
   { pattern: /\bdesktopOverlayInteract\b/, permissions: ["overlay"], what: "desktopOverlayInteract (mouse e teclado sobre o jogo)" },
+  { pattern: /\bdesktopGameFiles\b/, permissions: ["game.files"], what: "desktopGameFiles (ler a pasta do jogo)" },
 ];
 
 /** Jeitos de chegar ao app sem passar pelas funções acima: a checagem não enxergaria, então é proibido. */

@@ -72,6 +72,31 @@ export interface DesktopAddonOverlay {
   close(): void;
 }
 
+/** Uma pasta do jogo neste PC: o `{game}` das pastas do manifesto (ADR 0093 do NextParty). */
+export interface GameRoot {
+  /** Estável: é o que os pedidos levam no `root`. */
+  id: string;
+  path: string;
+  label: string;
+}
+
+/** Um arquivo de uma pasta declarada. */
+export interface GameFileEntry {
+  name: string;
+  size: number;
+  /** A data da última gravação, como o host manda: serve só para ver se mudou. */
+  modified: number | string;
+}
+
+/** Leitura das pastas `read` do manifesto (permissão `game.files`). Pedido recusado rejeita, com o motivo. */
+export interface DesktopGameFiles {
+  /** As pastas do jogo; com `choose`, a pessoa escolhe mais uma antes. */
+  roots(choose?: boolean): Promise<GameRoot[]>;
+  list(folder: string, root: string): Promise<GameFileEntry[]>;
+  /** O texto (UTF-8), ou só o que cresceu desde `from`. */
+  read(folder: string, root: string, name: string, from?: number): Promise<{ text: string; size: number }>;
+}
+
 /** O app de Windows; cada parte é nula fora dele ou num app que ainda não a tem. */
 export interface EveHostDesktop {
   /** A página está dentro do app (de qualquer versão). */
@@ -90,6 +115,8 @@ export interface EveHostDesktop {
   eveClientsList?(): Promise<{ name: string; front: boolean }[] | null>;
   /** A janela dos addons sobre o jogo existe neste app. */
   hasAddonOverlay(): boolean;
+  /** As pastas do jogo, para ler; nulo fora do app. Opcional: o host antigo não tem. */
+  gameFiles?(): DesktopGameFiles | null;
   /** Só de painel: pega o mouse e o teclado sobre o jogo (on) ou devolve ao jogo. Sem host que atenda, não faz nada. */
   overlayInteract?(on: boolean): void;
 }

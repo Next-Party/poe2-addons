@@ -10,6 +10,9 @@ export type {
   DesktopEveLogs,
   DesktopEveMarket,
   DesktopEveScan,
+  DesktopGameFiles,
+  GameFileEntry,
+  GameRoot,
 } from "./index";
 
 /** A página está dentro do app de Windows (de qualquer versão). O `scope` fica pela assinatura de antes. */
@@ -37,3 +40,5 @@ export const desktopEveClientsList = () => eveHost().desktop.eveClientsList?.() 
 /** Painel sobre o jogo: pega o mouse e o teclado (on) ou devolve ao jogo. */
 export const desktopOverlayInteract = (on: boolean) => eveHost().desktop.overlayInteract?.(on);
 export const hasAddonOverlay = () => eveHost().desktop.hasAddonOverlay();
+/** Ler as pastas do jogo declaradas no manifesto (`game.files`); nulo fora do app ou num host que ainda não atende. */
+export const desktopGameFiles = () => eveHost().desktop.gameFiles?.() ?? null;

@@ -151,6 +151,22 @@ export function useSkipOptional(): [boolean, (skip: boolean) => void] {
   return [skip, choose];
 }
 
+const AUTO_LOG_KEY = "poe2-campanha.autoLog";
+
+/** Avançar sozinho pelo log do jogo: ligado, a não ser que a pessoa desligue. */
+export const readAutoLog = (): boolean => localStorage.getItem(AUTO_LOG_KEY) !== "0";
+
+export function useAutoLog(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(readAutoLog);
+  useEffect(() => onStorageChange(AUTO_LOG_KEY, (raw) => setOn(raw !== "0")), []);
+  const choose = useCallback((next: boolean) => {
+    if (next) localStorage.removeItem(AUTO_LOG_KEY);
+    else localStorage.setItem(AUTO_LOG_KEY, "0");
+    setOn(next);
+  }, []);
+  return [on, choose];
+}
+
 export function readNotes(): Record<string, string> {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(NOTES_KEY) ?? "{}");

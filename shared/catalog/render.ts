@@ -164,7 +164,7 @@ function footer(game: CatalogGame, home: string): string {
 }
 
 const NEVER = [
-  "não lê a memória nem os arquivos do jogo (nem o Client.txt);",
+  "não lê a memória do jogo; dos arquivos dele, só lê o log que ele grava (Client.txt), e só no addon que diz isso;",
   "não injeta código no jogo;",
   "não manda tecla nem clique ao jogo: o Ctrl+C é você quem aperta;",
   "não lê a tela do jogo;",

@@ -20,8 +20,8 @@ No page talks to the app directly: everything goes through the host (`shared/hos
 | --- | --- | --- | --- |
 | [`poe2-cambio`](addons/poe2-cambio/manifest.json): currency exchange | interface, background, "Câmbio" panel | `shortcuts`, `overlay` | The exchange summary, from this same site (`data/cx`). The shortcut only opens and closes the panel. Nothing leaves the PC. |
 | [`poe2-item`](addons/poe2-item/manifest.json): item lookup | interface, background, "Item" panel | `clipboard.onShortcut`, `shortcuts`, `overlay` | Reads the clipboard only when you press the shortcut, after copying the item in the game with Ctrl+C. The item stays on the PC; so do the list of dangerous mods and the latest lookups. The gear search opens in the browser, on the official site. |
-| [`poe2-build`](addons/poe2-build/manifest.json): party build | interface, background, "Party" panel | `overlay` | The Path of Building code you paste stays on the PC. Only the summary (class, level, gems, items and numbers) goes to whoever is in the same voice room, and only while you are in it. |
-| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaign | interface, background, "Campanha" panel | `shortcuts`, `overlay` | The game's areas, from this same site (`data/zones.json`). The current step and your notes stay on the PC. |
+| [`poe2-build`](addons/poe2-build/manifest.json): party build | interface, background, "Party" and "Fase da build" panels | `overlay`, `game.files` | The Path of Building code you paste stays on the PC. `logs/Client.txt` in the game folder, only to know the character's level. Only the summary (class, level, gems, items and numbers) goes to whoever is in the same voice room, and only while you are in it. |
+| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaign | interface, background, "Campanha" panel | `shortcuts`, `overlay`, `game.files` | The game's areas, from this same site (`data/zones.json`), and `logs/Client.txt` in the game folder, only to know which area you entered. The current step and your notes stay on the PC. |
 | [`poe2-filtro`](addons/poe2-filtro/manifest.json): party filter | interface, background | none | Your .filter and your rules stay on the PC. Only the highlights (base names, colour, sound) go to whoever is in the same voice room. The file is downloaded; nothing is written to the game folder. |
 
 What each permission means (the list is closed, and the app denies whatever is not in the manifest):
@@ -31,12 +31,13 @@ What each permission means (the list is closed, and the app denies whatever is n
 | `clipboard.onShortcut` | Reads the clipboard only when you press the addon's shortcut. |
 | `shortcuts` | Receives the addon's shortcuts: the app reads the key and notifies the addon. It never sends keys. |
 | `overlay` | Puts the addon's panels in the transparent window over the game. |
+| `game.files` | Reads, in the game folder, only the files the manifest declares (the campaign: `logs/Client.txt`). It is a file read: the game is not opened or touched. |
 
 ## What no addon does
 
 Following Grinding Gear Games' third-party tool policy:
 
-- does not read the game's memory or the game's files (not even `Client.txt`);
+- does not read the game's memory; of its files, only the campaign reads `Client.txt`, the log the game writes;
 - does not inject code into the game;
 - does not send keys or clicks to the game: you are the one who presses Ctrl+C;
 - does not read the game screen;
@@ -49,7 +50,7 @@ The addons are free and are not part of any paid plan: GGG does not allow its co
 ## Where the data comes from
 
 - **Currency exchange**: GGG's public Currency Exchange API (`web.poecdn.com/api/currency-exchange/poe2/<hour>`), no token. It does not allow direct calls from the browser and each hour is about 700 KB, so the service here (`server/cx-sync.ts`) keeps 8 days of hours and writes a summary per league to `data/cx`. Each item's value is the average of what was actually traded (the volume on one side over the other), in Exalted Orb, over the last 6 hours; pairs without Exalted come in through the value of the Divine Orb and the Chaos Orb.
-- **Item names and campaign areas**: [RePoE](https://github.com/repoe-fork/repoe-fork), which publishes the game data as JSON (`npm run data` generates `public/data/items.json` and `zones.json`).
+- **Item names and campaign areas**: [RePoE](https://github.com/repoe-fork/repoe-fork), which publishes the game data as JSON (`npm run data` generates `public/data/items.json` and `zones.json`). The official Portuguese and Spanish names of areas and bosses come from the game client (`npm run names`, with the game closed; writes `scripts/game-names.json`).
 
 ## The site
 

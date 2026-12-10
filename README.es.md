@@ -20,8 +20,8 @@ Ninguna página habla directamente con la app: todo pasa por el host (`shared/ho
 | --- | --- | --- | --- |
 | [`poe2-cambio`](addons/poe2-cambio/manifest.json): cambio de divisas | interfaz, fondo, panel "Câmbio" | `shortcuts`, `overlay` | El resumen del cambio, de este mismo sitio (`data/cx`). El atajo solo abre y cierra el panel. Nada sale del PC. |
 | [`poe2-item`](addons/poe2-item/manifest.json): consulta del objeto | interfaz, fondo, panel "Item" | `clipboard.onShortcut`, `shortcuts`, `overlay` | Lee el portapapeles solo cuando pulsas el atajo, después de copiar el objeto en el juego con Ctrl+C. El objeto se queda en el PC; la lista de mods peligrosos y las últimas consultas también. La búsqueda de equipo se abre en el navegador, en el sitio oficial. |
-| [`poe2-build`](addons/poe2-build/manifest.json): build de la party | interfaz, fondo, panel "Party" | `overlay` | El código de Path of Building que pegas se queda en el PC. Solo el resumen (clase, nivel, gemas, objetos y números) va a quien está en la misma sala de voz, y solo mientras estés en ella. |
-| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaña | interfaz, fondo, panel "Campanha" | `shortcuts`, `overlay` | Las áreas del juego, de este mismo sitio (`data/zones.json`). El paso actual y tus notas se quedan en el PC. |
+| [`poe2-build`](addons/poe2-build/manifest.json): build de la party | interfaz, fondo, paneles "Party" y "Fase da build" | `overlay`, `game.files` | El código de Path of Building que pegas se queda en el PC. El `logs/Client.txt` de la carpeta del juego, solo para saber el nivel del personaje. Solo el resumen (clase, nivel, gemas, objetos y números) va a quien está en la misma sala de voz, y solo mientras estés en ella. |
+| [`poe2-campanha`](addons/poe2-campanha/manifest.json): campaña | interfaz, fondo, panel "Campanha" | `shortcuts`, `overlay`, `game.files` | Las áreas del juego, de este mismo sitio (`data/zones.json`), y el `logs/Client.txt` de la carpeta del juego, solo para saber en qué zona entraste. El paso actual y tus notas se quedan en el PC. |
 | [`poe2-filtro`](addons/poe2-filtro/manifest.json): filtro de la party | interfaz, fondo | ninguno | Tu .filter y tus reglas se quedan en el PC. Solo los destacados (nombres de base, color, sonido) van a quien está en la misma sala de voz. El archivo se descarga; nada se escribe en la carpeta del juego. |
 
 Qué significa cada permiso (la lista es cerrada, y la app niega lo que no está en el manifiesto):
@@ -31,12 +31,13 @@ Qué significa cada permiso (la lista es cerrada, y la app niega lo que no está
 | `clipboard.onShortcut` | Lee el portapapeles solo cuando pulsas el atajo del addon. |
 | `shortcuts` | Recibe los atajos del addon: la app lee la tecla y avisa al addon. Nunca envía teclas. |
 | `overlay` | Pone los paneles del addon en la ventana transparente sobre el juego. |
+| `game.files` | Lee, en la carpeta del juego, solo los archivos que declara el manifiesto (la campaña: `logs/Client.txt`). Es lectura de archivo: el juego no se abre ni se toca. |
 
 ## Lo que ningún addon hace
 
 Siguiendo la política de herramientas de terceros de Grinding Gear Games:
 
-- no lee la memoria del juego ni los archivos del juego (ni siquiera el `Client.txt`);
+- no lee la memoria del juego; de sus archivos, solo la campaña lee el `Client.txt`, el registro que guarda el juego;
 - no inyecta código en el juego;
 - no envía teclas ni clics al juego: el Ctrl+C lo pulsas tú;
 - no lee la pantalla del juego;
@@ -49,7 +50,7 @@ Los addons son gratis y quedan fuera de cualquier plan de pago: GGG no permite q
 ## De dónde vienen los datos
 
 - **Cambio**: la API pública de la Currency Exchange de GGG (`web.poecdn.com/api/currency-exchange/poe2/<hora>`), sin token. No permite llamadas directas desde el navegador y cada hora pesa unos 700 KB, así que el servicio de aquí (`server/cx-sync.ts`) guarda 8 días de horas y escribe un resumen por liga en `data/cx`. El valor de cada objeto es el promedio de lo que se intercambió de verdad (el volumen de un lado sobre el del otro), en Exalted Orb, en las últimas 6 horas; los pares sin Exalted entran por el valor del Divine Orb y del Chaos Orb.
-- **Nombres de los objetos y áreas de la campaña**: [RePoE](https://github.com/repoe-fork/repoe-fork), que publica los datos del juego en JSON (`npm run data` genera `public/data/items.json` y `zones.json`).
+- **Nombres de los objetos y áreas de la campaña**: [RePoE](https://github.com/repoe-fork/repoe-fork), que publica los datos del juego en JSON (`npm run data` genera `public/data/items.json` y `zones.json`). Los nombres oficiales de las zonas y jefes en portugués y español salen del cliente del juego (`npm run names`, con el juego cerrado; guarda `scripts/game-names.json`).
 
 ## El sitio
 

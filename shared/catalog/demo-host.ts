@@ -54,6 +54,12 @@ function sessionLayout(keys: string[]): LayoutStorage {
   };
 }
 
+/** A pasta do jogo de exemplo, com um log que já diz em que área a pessoa está. */
+const DEMO_ROOT = { id: "demo", path: "C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2 (exemplo)", label: "Path of Exile 2 (exemplo)" };
+const DEMO_LOG =
+  '2026/12/10 20:00:00 1 abc [INFO Client 1] Generating level 1 area "G1_1" with seed 1\r\n' +
+  "2026/12/10 20:40:00 2 abc [INFO Client 1] : Ana (Ranger) is now level 32\r\n";
+
 type Listener = { from: string; id?: string };
 
 export interface DemoHost {
@@ -130,6 +136,15 @@ export function createDemoHost(options: DemoHostOptions): DemoHost {
         return { name: "Party" };
       case "api":
         return { ok: false, status: 404, code: "demo", message: "Sem conta no teste do site." };
+      // A pasta do jogo (game.files): uma de exemplo, só com o log; o "escolher" não abre nada no teste.
+      case "game.files.roots":
+        return [DEMO_ROOT];
+      case "game.files.list":
+        return body.root === DEMO_ROOT.id && body.folder === "logs" ? [{ name: "Client.txt", size: DEMO_LOG.length, modified: 0 }] : [];
+      case "game.files.read": {
+        const from = typeof body.from === "number" ? body.from : 0;
+        return { text: DEMO_LOG.slice(from), size: DEMO_LOG.length };
+      }
       case "overlay.interact":
       case "notify.sound":
       case "realtime.subscribe":
