@@ -10,6 +10,7 @@ import { ToggleRow } from "@shared/ui/ToggleRow";
 import { useMemo, useRef, useState } from "react";
 import { actTimes, advance, back, currentStep, formatDuration, goTo, isDone, isFinished, notesFromJson, setDone, stepsOf, type Step } from "./campaign";
 import { MAX_CHARACTERS, MAX_NAME, useCharacters, useNotes, useSkipOptional, type Character } from "./campaign-store";
+import { GameLogRow } from "./GameLogRow";
 import { NoteField } from "./NoteField";
 import { StepCheck } from "./StepCheck";
 import { actLabel, ZoneCard } from "./ZoneCard";
@@ -172,6 +173,7 @@ export function CampaignInterface() {
         ) : null}
 
         <section className="flex flex-col gap-2">
+          <GameLogRow />
           <ToggleRow label={t("poe2.campSkipOptional")} description={t("poe2.campSkipOptionalHint")} checked={skipOptional} onChange={setSkipOptional} />
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setConfirm("restart")} disabled={!progress.step && progress.started === null}>

@@ -2,8 +2,8 @@
   "id": "poe2-campanha",
   "name": "PoE2: campanha",
   "game": "path-of-exile-2",
-  "description": "O guia de leveling na ordem da rota, com os interlúdios: nível, waypoint, chefes, recompensas permanentes, dica e a sua nota de cada lugar. Avançar marca a área como concluída; desmarcar volta a campanha para ela. Um progresso por personagem, com o tempo de cada ato.",
-  "version": "0.2.0",
+  "description": "O guia de leveling na ordem da rota, com os interlúdios: nível, waypoint, chefes, recompensas permanentes, dica e a sua nota de cada lugar. Avança sozinho ao entrar numa área nova, pelo log que o jogo grava; os atalhos avançam e voltam à mão. Um progresso por personagem, com o tempo de cada ato.",
+  "version": "0.3.0",
   "interface": "interface.html",
   "panels": [
     {
@@ -29,7 +29,8 @@
   "background": "background.html",
   "permissions": [
     "shortcuts",
-    "overlay"
+    "overlay",
+    "game.files"
   ],
   "theme": "poe2",
   "shortcuts": [
@@ -62,9 +63,18 @@
     }
   ],
   "access": [
+    "Lê o Client.txt, o log que o próprio jogo grava, só para saber em que área você entrou. É leitura de arquivo: o jogo não é aberto nem tocado.",
     "As zonas vêm de dados públicos do jogo.",
     "A etapa e as anotações ficam neste PC.",
     "Atalhos de teclado para avançar, voltar e editar a campanha sobre o jogo.",
     "Um painel sobre o jogo."
+  ],
+  "folders": [
+    {
+      "id": "logs",
+      "path": "{game}/logs",
+      "match": "^Client\\.txt$",
+      "access": "read"
+    }
   ]
 }

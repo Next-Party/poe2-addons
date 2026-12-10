@@ -5,11 +5,11 @@ Um guia da campanha sobre o jogo, na ordem da rota: o nível sugerido de cada á
 ## Como usar
 
 1. Abra o jogo e o painel **Campanha** aparece sobre ele, na área atual.
-2. Ao entrar numa área nova, aperte **Ctrl+Alt+PageDown**: a anterior fica marcada como concluída.
-3. Voltou para trás? **Ctrl+Alt+PageUp**.
+2. Ao entrar numa área nova, a campanha avança sozinha: a anterior fica marcada como concluída.
+3. Quer avançar ou voltar à mão? **Ctrl+Alt+PageDown** e **Ctrl+Alt+PageUp**.
 4. **Ctrl+Alt+G** abre a edição no jogo: escrever a nota da área, ir direto para uma área, marcar e desmarcar.
 
-O addon não sabe sozinho onde você está: ler os arquivos do jogo é proibido pela Grinding Gear Games. Por isso é você quem avança.
+Para saber em que área você entrou, o addon lê o **Client.txt**, o log que o próprio jogo grava na pasta dele. É só leitura do arquivo: o jogo não é aberto nem tocado. A campanha só avança pelo log: voltar à cidade não desmarca nada. Dá para desligar na interface do addon, e lá também dá para escolher a pasta do jogo se ele estiver instalado fora do lugar comum.
 
 ## O que mais dá para fazer
 
@@ -18,7 +18,7 @@ O addon não sabe sozinho onde você está: ler os arquivos do jogo é proibido 
 - **Notas**: o que fazer em cada área (a gema para pegar, o atalho, o chefe). Dá para exportar e importar as notas.
 - **Desmarcar** uma área concluída volta a campanha para ela.
 
-> O passo atual e as notas ficam neste computador. As áreas vêm dos dados públicos do jogo.
+> O passo atual e as notas ficam neste computador. As áreas vêm dos dados públicos do jogo, com os nomes oficiais em português e espanhol.
 
 ## Perguntas frequentes
 

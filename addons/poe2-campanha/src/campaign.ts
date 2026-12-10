@@ -2,7 +2,8 @@ import type { Zone, ZonesFile } from "@shared/lib/poe2-data";
 
 /**
  * O guia da campanha: as áreas de cada ato na ordem da rota, como passos. A pessoa avança e volta pelo atalho ou pelo
- * painel; o addon nunca descobre sozinho onde ela está (isso pediria ler arquivo do jogo, o que a GGG proíbe).
+ * painel, e a página de fundo avança sozinha quando o log do jogo (Client.txt) diz que ela entrou numa área mais à frente
+ * (game-log.ts).
  *
  * O progresso é linear: tudo antes do passo atual está concluído (marcado). Avançar conclui o atual e vai ao próximo;
  * desmarcar uma área volta a campanha para ela e desmarca as que vêm depois.

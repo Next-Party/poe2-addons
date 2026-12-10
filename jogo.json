@@ -8,6 +8,12 @@
       "title": "^Path of Exile 2(\\s|$)"
     }
   ],
+  "folders": [
+    "%PROGRAMFILES(X86)%/Grinding Gear Games/Path of Exile 2",
+    "%PROGRAMFILES%/Grinding Gear Games/Path of Exile 2",
+    "%PROGRAMFILES(X86)%/Steam/steamapps/common/Path of Exile 2",
+    "%PROGRAMFILES%/Steam/steamapps/common/Path of Exile 2"
+  ],
   "addons": [
     "poe2-cambio",
     "poe2-item",
