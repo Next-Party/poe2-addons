@@ -26,6 +26,7 @@ Ninguna página habla directamente con la app: todo pasa por el host (`shared/ho
 | [`poe2-filtro`](addons/poe2-filtro/manifest.json): filtro de la party | interfaz, fondo | ninguno | Tu .filter y tus reglas se quedan en el PC. Solo los destacados (nombres de base, color, sonido) van a quien está en la misma sala de voz. El archivo se descarga; nada se escribe en la carpeta del juego. |
 | [`poe2-regex`](addons/poe2-regex/manifest.json): regex de búsqueda | interfaz, fondo, panel "Regex" | `shortcuts`, `overlay` | Nada del juego. Los regex guardados se quedan en el PC; el panel copia uno para que lo pegues en la búsqueda del juego con Ctrl+V. |
 | [`poe2-craft`](addons/poe2-craft/manifest.json): simulador de craft | interfaz | ninguno | Los mods y las bases, de este mismo sitio (`data/crafting.json`). Nada sale del PC. |
+| [`poe2-instill`](addons/poe2-instill/manifest.json): Instill | interfaz | ninguno | Las recetas, de este mismo sitio (`data/instill.json`). Las emociones que escribes se quedan en el PC. |
 | [`poe2-servicos`](addons/poe2-servicos/manifest.json): servicios | interfaz, fondo, panel "Serviços" | `shortcuts`, `overlay` | Tus anuncios y el nombre del personaje se quedan en el PC. Solo los anuncios van a quien está en la misma sala de voz, y solo mientras estés en ella. El whisper se copia para que lo pegues en el chat del juego. |
 
 Qué significa cada permiso (la lista es cerrada, y la app niega lo que no está en el manifiesto):

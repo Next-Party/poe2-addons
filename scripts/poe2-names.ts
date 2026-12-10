@@ -7,13 +7,15 @@
     npm run names -- "C:/…/steamapps/common/Path of Exile 2"    (Steam: a pasta com Bundles2)
     npm run names -- --tables "<pasta>"                           (tabelas já exportadas pelo pathofexile-dat)
 
-  Só lê: abre o arquivo para leitura, acha os bundles e exporta as tabelas WorldAreas e MonsterVarieties com o
-  pathofexile-dat (github.com/SnosMe/poe-dat-viewer). Nada disso roda no site nem no app.
+  Só lê: abre o arquivo para leitura, acha os bundles e exporta as tabelas WorldAreas e MonsterVarieties (e as do
+  Instill: as receitas de emoções destiladas, a passiva e os nomes nos três idiomas, em scripts/game-instill.json) com
+  o pathofexile-dat (github.com/SnosMe/poe-dat-viewer). Nada disso roda no site nem no app.
 */
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { open } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { buildInstill, type InstillTables } from "./lib/instill.ts";
 
 const fromTables = process.argv[2] === "--tables";
 const target = process.argv[fromTables ? 3 : 2];
@@ -126,6 +128,12 @@ async function exportFromGame(path: string): Promise<string> {
         tables: [
           { name: "WorldAreas", columns: ["Id", "Name"] },
           { name: "MonsterVarieties", columns: ["Id", "Name"] },
+          // O Instill: a receita (as emoções), o resultado (a passiva), a emoção (o item) e os nomes.
+          { name: "BlightCraftingRecipes", columns: ["Id", "BlightCraftingResult", "BlightCraftingItems"] },
+          { name: "BlightCraftingResults", columns: ["Id", "PassiveSkill"] },
+          { name: "BlightCraftingItems", columns: ["BaseItemType", "Tier"] },
+          { name: "PassiveSkills", columns: ["Id", "Name", "PassiveSkillGraphId"] },
+          { name: "BaseItemTypes", columns: ["Id", "Name"] },
         ],
       },
       outDir,
@@ -142,7 +150,39 @@ type Row = { Id: string; Name: string };
 const table = (language: (typeof LANGUAGES)[number], name: string) => JSON.parse(readFileSync(join(tablesDir, language, `${name}.json`), "utf8")) as Row[];
 const areas = { en: table("English", "WorldAreas"), pt: table("Portuguese", "WorldAreas"), es: table("Spanish", "WorldAreas") };
 const monsters = { en: table("English", "MonsterVarieties"), pt: table("Portuguese", "MonsterVarieties"), es: table("Spanish", "MonsterVarieties") };
+
+// O Instill, se a exportação tem as tabelas (uma pasta de --tables antiga não tem).
+const anyTable = <T>(language: (typeof LANGUAGES)[number], name: string): T[] | null => {
+  const file = join(tablesDir, language, `${name}.json`);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T[]) : null;
+};
+const instillTables = (() => {
+  const recipes = anyTable<InstillTables["recipes"][number]>("English", "BlightCraftingRecipes");
+  const results = anyTable<InstillTables["results"][number]>("English", "BlightCraftingResults");
+  const items = anyTable<InstillTables["items"][number]>("English", "BlightCraftingItems");
+  const passives = LANGUAGES.map((language) => anyTable<InstillTables["passives"]["en"][number]>(language, "PassiveSkills"));
+  const bases = LANGUAGES.map((language) => anyTable<InstillTables["bases"]["en"][number]>(language, "BaseItemTypes"));
+  if (!recipes || !results || !items || passives.some((rows) => !rows) || bases.some((rows) => !rows)) return null;
+  return {
+    recipes,
+    results,
+    items,
+    passives: { en: passives[0]!, "pt-BR": passives[1]!, es: passives[2]! },
+    bases: { en: bases[0]!, "pt-BR": bases[1]!, es: bases[2]! },
+  } satisfies InstillTables;
+})();
 if (!fromTables) rmSync(tablesDir, { recursive: true, force: true });
+
+if (instillTables) {
+  const recipes = buildInstill(instillTables);
+  writeFileSync(
+    join(import.meta.dirname, "game-instill.json"),
+    JSON.stringify({ about: "Gerado por scripts/poe2-names.ts a partir do cliente do jogo. Não edite à mão.", extracted: new Date().toISOString().slice(0, 10), recipes }) + "\n",
+  );
+  console.log(`${recipes.length} receitas do Instill em scripts/game-instill.json.`);
+} else {
+  console.warn("Sem as tabelas do Instill nesta exportação: scripts/game-instill.json ficou como estava.");
+}
 
 type Names = Record<string, { "pt-BR": string; es: string }>;
 

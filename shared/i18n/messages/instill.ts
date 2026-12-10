@@ -1,0 +1,51 @@
+import { defineMessages } from "../define";
+
+/* As frases do addon do Instill do PoE2. Os nomes das passivas e das emoções vêm do jogo, já traduzidos. */
+
+export default defineMessages({
+  "pt-BR": {
+    title: "Instill",
+    intro: "No amuleto, três emoções destiladas dão uma passiva notável. Procure a passiva para ver a receita, ou diga quantas emoções você tem para ver o que dá para fazer.",
+    failed: "Não deu para carregar as receitas.",
+    noData: "As receitas desta versão do jogo ainda não foram geradas. Tente de novo mais tarde.",
+    tabSearch: "Procurar passiva",
+    tabHave: "Minhas emoções",
+    searchHint: "Nome da passiva…",
+    count: "{count, plural, one {# passiva} other {# passivas}}",
+    myEmotions: "Quantas você tem",
+    canMake: "{count, plural, =0 {Nada para fazer ainda} one {# passiva que dá para fazer} other {# passivas que dá para fazer}}",
+    nothing: "Digite quantas emoções você tem.",
+    times: "{count, plural, one {# vez} other {# vezes}}",
+    source: "Receitas do Path of Exile 2 {version}, tiradas do jogo em {date}.",
+  },
+  en: {
+    title: "Instill",
+    intro: "On an amulet, three distilled emotions grant a notable passive. Search the passive to see its recipe, or enter how many emotions you have to see what you can make.",
+    failed: "Couldn't load the recipes.",
+    noData: "The recipes for this game version haven't been generated yet. Try again later.",
+    tabSearch: "Search Passive",
+    tabHave: "My Emotions",
+    searchHint: "Passive name…",
+    count: "{count, plural, one {# passive} other {# passives}}",
+    myEmotions: "How many you have",
+    canMake: "{count, plural, =0 {Nothing to make yet} one {# passive you can make} other {# passives you can make}}",
+    nothing: "Enter how many emotions you have.",
+    times: "{count, plural, one {# time} other {# times}}",
+    source: "Path of Exile 2 {version} recipes, taken from the game on {date}.",
+  },
+  es: {
+    title: "Instill",
+    intro: "En el amuleto, tres emociones destiladas dan una pasiva notable. Busca la pasiva para ver la receta, o escribe cuántas emociones tienes para ver qué puedes hacer.",
+    failed: "No se pudieron cargar las recetas.",
+    noData: "Las recetas de esta versión del juego aún no se generaron. Inténtalo más tarde.",
+    tabSearch: "Buscar pasiva",
+    tabHave: "Mis emociones",
+    searchHint: "Nombre de la pasiva…",
+    count: "{count, plural, one {# pasiva} other {# pasivas}}",
+    myEmotions: "Cuántas tienes",
+    canMake: "{count, plural, =0 {Nada que hacer todavía} one {# pasiva que puedes hacer} other {# pasivas que puedes hacer}}",
+    nothing: "Escribe cuántas emociones tienes.",
+    times: "{count, plural, one {# vez} other {# veces}}",
+    source: "Recetas de Path of Exile 2 {version}, sacadas del juego el {date}.",
+  },
+});
