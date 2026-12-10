@@ -297,12 +297,36 @@ const waystoneMods = Object.values(allMods).filter(
     // A maioria nasce pela tag map_key_*; alguns (Armoured, Evasive, as maldições) só pela default.
     mod.spawn_weights.some((entry) => entry.weight > 0 && (entry.tag.startsWith("map_key") || entry.tag === "default")),
 );
-const waystoneLines = waystoneMods.map((mod) => plainText(mod.text).split("\n").map(withHash));
-const corpus = [...new Set([...waystoneLines.flat(), ...WAYSTONE_LINES.map(withHash)])];
-const waystones = [...new Map(waystoneLines.map((lines, index) => [lines[0]!, waystoneMods[index]!])).entries()]
-  .map(([text, mod]) => ({ id: mod.type, text, prefix: mod.generation_type === "prefix", short: shortestUnique(text, corpus) }))
-  .filter((entry): entry is typeof entry & { short: string } => entry.short !== null)
-  .sort((a, b) => a.text.localeCompare(b.text));
+/**
+ * Os mods de um tipo de item com o trecho mais curto que só cada um tem, contra os outros mods do mesmo tipo e as linhas
+ * fixas do item (que o trecho não pode repetir). Um mod por primeira linha.
+ */
+function shortList(list: readonly Mod[], fixed: readonly string[]) {
+  const withText = list.filter((mod) => mod.text);
+  const lines = withText.map((mod) => plainText(mod.text).split("\n").map(withHash));
+  const corpus = [...new Set([...lines.flat(), ...fixed.map(withHash)])];
+  return [...new Map(lines.map((modLines, index) => [modLines[0]!, withText[index]!])).entries()]
+    .map(([text, mod]) => ({ id: mod.type, text, prefix: mod.generation_type === "prefix", short: shortestUnique(text, corpus) }))
+    .filter((entry): entry is typeof entry & { short: string } => entry.short !== null)
+    .sort((a, b) => a.text.localeCompare(b.text));
+}
+const affix = (mod: Mod) => mod.generation_type === "prefix" || mod.generation_type === "suffix";
+
+const waystones = shortList(waystoneMods, WAYSTONE_LINES);
 writeFileSync(join(out, "waystones.json"), JSON.stringify({ source, mods: waystones }));
 
-console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes, ${waystones.length} mods de waystone.`);
+// Os tablets do Atlas (Precursor Tablets) e as relíquias do Trial of the Sekhemas: os mods que podem nascer neles.
+const TABLET_LINES = ["Item Class: Tablet", "Rarity: Rare", "Rarity: Magic", "Rarity: Normal", "Uses Remaining: #", "Item Level: #", "Corrupted"];
+const tablets = shortList(
+  Object.values(allMods).filter((mod) => mod.domain === "tablet" && affix(mod)),
+  TABLET_LINES,
+);
+writeFileSync(join(out, "tablets.json"), JSON.stringify({ source, mods: tablets }));
+const RELIC_LINES = ["Item Class: Relics", "Rarity: Unique", "Rarity: Magic", "Rarity: Normal", "Item Level: #", "Corrupted"];
+const relics = shortList(
+  Object.values(allMods).filter((mod) => mod.domain === "sanctum_relic" && affix(mod)),
+  RELIC_LINES,
+);
+writeFileSync(join(out, "relics.json"), JSON.stringify({ source, mods: relics }));
+
+console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes, ${waystones.length} mods de waystone, ${tablets.length} de tablet e ${relics.length} de relíquia.`);

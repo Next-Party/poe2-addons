@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atLeast, between, buildRegex, buildWaystoneRegex, EMPTY_SELECTION, EMPTY_WAYSTONE, MAX_LENGTH, mergeTerms, readSaved, type WaystoneMod } from "./regex";
+import { atLeast, between, buildModRegex, buildRegex, buildWaystoneRegex, EMPTY_PICK, EMPTY_SELECTION, EMPTY_WAYSTONE, MAX_LENGTH, mergeTerms, readSaved, type WaystoneMod } from "./regex";
 
 /** O regex bate na linha como a busca do jogo: sem diferença de maiúscula. */
 const hits = (regex: string, line: string) => new RegExp(regex, "i").test(line);
@@ -131,6 +131,21 @@ describe("regex dos waystones", () => {
 
   it("precisa de todos os mods quando pede", () => {
     expect(buildWaystoneRegex({ ...EMPTY_WAYSTONE, wantMode: "all", want: ["fire", "life"] }, MODS)).toBe('"a f" "r l"');
+  });
+});
+
+describe("regex dos tablets e relíquias", () => {
+  const mods = [
+    { id: "a", text: "#% increased Rarity of Items found in Map", prefix: true, short: "ty of i" },
+    { id: "b", text: "# additional Rare Monsters", prefix: true, short: "e s" },
+    { id: "c", text: "Map has # additional Essences", prefix: false, short: "esse" },
+  ];
+
+  it("junta os que quer (um deles ou todos) e tira os que não pode ter", () => {
+    expect(buildModRegex({ avoid: ["c"], want: ["a", "b"], wantMode: "any" }, mods)).toBe('"ty of i|e s" "!esse"');
+    expect(buildModRegex({ avoid: [], want: ["a", "b"], wantMode: "all" }, mods)).toBe('"ty of i" "e s"');
+    expect(buildModRegex(EMPTY_PICK, mods)).toBe("");
+    expect(buildModRegex({ avoid: ["sumiu"], want: [], wantMode: "any" }, mods)).toBe("");
   });
 });
 

@@ -13,6 +13,10 @@ Achar o item certo no baú ou no vendedor sem escrever regex à mão. Você marc
 
 A aba **Waystones** monta a busca para a aba de mapas do baú: tier mínimo e máximo, os números do waystone (quantidade, raridade, tamanho dos grupos), raridade, corrompido ou não, e os mods que você quer ou não quer. Cada mod vira o menor trecho de texto que só ele tem, para caber no limite de caracteres da busca.
 
+## Tablets e relíquias
+
+As abas **Tablets** (os tablets do Atlas) e **Relíquias** (as do Trial of the Sekhemas) listam os mods que podem nascer neles. Marque em verde os que você quer (todos ou basta um) e em vermelho os que o item não pode ter.
+
 > Os regex guardados ficam neste computador. O addon não lê nada do jogo: você copia e cola.
 
 ## Perguntas frequentes

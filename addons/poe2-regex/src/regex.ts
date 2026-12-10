@@ -321,6 +321,27 @@ export function buildWaystoneRegex(selection: WaystoneSelection, mods: readonly 
   return quote({ all, any: selection.wantMode === "any" ? want : [], not: avoid });
 }
 
+/* --- Tablets e relíquias: só os mods que quer e os que não pode ter --- */
+
+/** Um mod de tablet ou de relíquia (data/tablets.json, data/relics.json): o mesmo formato do waystone. */
+export type ListMod = WaystoneMod;
+
+export interface ModPick {
+  avoid: readonly string[];
+  want: readonly string[];
+  wantMode: "all" | "any";
+}
+
+export const EMPTY_PICK: ModPick = { avoid: [], want: [], wantMode: "any" };
+
+/** O texto para colar na busca do baú: os mods que o item precisa ter (todos ou um deles) e os que não pode ter. */
+export function buildModRegex(pick: ModPick, mods: readonly ListMod[]): string {
+  const shortOf = (id: string) => mods.find((mod) => mod.id === id)?.short ?? null;
+  const want = pick.want.map(shortOf).filter((text): text is string => !!text);
+  const avoid = pick.avoid.map(shortOf).filter((text): text is string => !!text);
+  return quote({ all: pick.wantMode === "all" ? want : [], any: pick.wantMode === "any" ? want : [], not: avoid });
+}
+
 /* --- Guardados --- */
 
 /** Um regex que a pessoa guardou com um nome. */

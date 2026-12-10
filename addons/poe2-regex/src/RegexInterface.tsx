@@ -6,12 +6,15 @@ import { Spinner } from "@shared/ui/Spinner";
 import clsx from "clsx";
 import { type ReactNode, useMemo, useState } from "react";
 import {
+  buildModRegex,
   buildRegex,
   buildWaystoneRegex,
+  EMPTY_PICK,
   EMPTY_SELECTION,
   EMPTY_WAYSTONE,
   MAX_LENGTH,
   MAX_TIER,
+  type ModPick,
   type Preset,
   PRESETS,
   type Selection,
@@ -20,7 +23,7 @@ import {
   type WaystoneSelection,
 } from "./regex";
 import { copyText, useSavedRegexes } from "./regex-store";
-import { useWaystoneMods } from "./waystone-data";
+import { useRelicMods, useTabletMods, useWaystoneMods } from "./waystone-data";
 
 const GROUPS: { id: TermGroup; name: MessageKey; hint?: MessageKey }[] = [
   { id: "defense", name: "regex.groupDefense", hint: "regex.minHint" },
@@ -34,7 +37,10 @@ const GROUPS: { id: TermGroup; name: MessageKey; hint?: MessageKey }[] = [
 const FIELD = "h-8 rounded-md bg-base-800 px-2 text-sm text-ink-100 ring-1 ring-line ring-inset placeholder:text-ink-500 focus:ring-accent-500";
 const SEGMENT = "rounded-md px-3 py-1.5 text-xs font-semibold text-ink-300 hover:bg-base-800 aria-checked:bg-base-700 aria-checked:text-ink-100";
 
-type Tab = "items" | "waystones";
+type Tab = "items" | "waystones" | "tablets" | "relics";
+
+const TAB_NAMES: Record<Tab, MessageKey> = { items: "regex.tabItems", waystones: "regex.tabWaystones", tablets: "regex.tabTablets", relics: "regex.tabRelics" };
+const TAB_INTROS: Record<Tab, MessageKey> = { items: "regex.intro", waystones: "regex.wsIntro", tablets: "regex.tabletIntro", relics: "regex.relicIntro" };
 
 /**
  * A interface do regex: a aba dos itens (termos prontos por grupo, cada um com o mínimo e o "Sem") e a dos waystones
@@ -47,12 +53,22 @@ export function RegexInterface() {
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [waystone, setWaystone] = useState<WaystoneSelection>(EMPTY_WAYSTONE);
   const { data: waystoneData, isError: waystoneFailed } = useWaystoneMods();
+  const tabletList = useTabletMods();
+  const relicList = useRelicMods();
+  const [picks, setPicks] = useState<{ tablets: ModPick; relics: ModPick }>({ tablets: EMPTY_PICK, relics: EMPTY_PICK });
   const [copied, setCopied] = useState(false);
   const { saved, add, remove } = useSavedRegexes();
-  const text = useMemo(
-    () => (tab === "items" ? buildRegex(selection) : buildWaystoneRegex(waystone, waystoneData?.mods ?? [])),
-    [tab, selection, waystone, waystoneData],
-  );
+  const text = useMemo(() => {
+    if (tab === "items") return buildRegex(selection);
+    if (tab === "waystones") return buildWaystoneRegex(waystone, waystoneData?.mods ?? []);
+    const list = tab === "tablets" ? tabletList.data : relicList.data;
+    return buildModRegex(picks[tab], list?.mods ?? []);
+  }, [tab, selection, waystone, waystoneData, picks, tabletList.data, relicList.data]);
+
+  const changePick = (key: "tablets" | "relics", next: ModPick) => {
+    setPicks((current) => ({ ...current, [key]: next }));
+    setCopied(false);
+  };
 
   const changeItems = (next: Selection) => {
     setSelection(next);
@@ -68,11 +84,11 @@ export function RegexInterface() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-6">
         <header>
           <h1 className="font-display text-2xl font-bold text-ink-100">{t("regex.title")}</h1>
-          <p className="mt-1 max-w-3xl text-sm text-ink-400">{t(tab === "items" ? "regex.intro" : "regex.wsIntro")}</p>
+          <p className="mt-1 max-w-3xl text-sm text-ink-400">{t(TAB_INTROS[tab])}</p>
         </header>
 
         <div role="tablist" aria-label={t("regex.title")} className="flex gap-1">
-          {(["items", "waystones"] as const).map((id) => (
+          {(["items", "waystones", "tablets", "relics"] as const).map((id) => (
             <button
               key={id}
               type="button"
@@ -84,7 +100,7 @@ export function RegexInterface() {
               }}
               className="rounded-md px-4 py-2 text-sm font-semibold text-ink-300 hover:bg-base-800 aria-selected:bg-base-700 aria-selected:text-ink-100"
             >
-              {t(id === "items" ? "regex.tabItems" : "regex.tabWaystones")}
+              {t(TAB_NAMES[id])}
             </button>
           ))}
         </div>
@@ -93,7 +109,7 @@ export function RegexInterface() {
           text={text}
           copied={copied}
           onCopy={async () => setCopied(await copyText(text))}
-          onClear={() => (tab === "items" ? changeItems(EMPTY_SELECTION) : changeWaystone(EMPTY_WAYSTONE))}
+          onClear={() => (tab === "items" ? changeItems(EMPTY_SELECTION) : tab === "waystones" ? changeWaystone(EMPTY_WAYSTONE) : changePick(tab, EMPTY_PICK))}
           onSave={add}
           mode={
             tab === "items" ? (
@@ -112,6 +128,14 @@ export function RegexInterface() {
         {tab === "waystones" && waystoneFailed ? <p className="text-sm text-danger-400">{t("regex.wsFailed")}</p> : null}
         {tab === "waystones" && !waystoneData && !waystoneFailed ? <Spinner /> : null}
         {tab === "waystones" && waystoneData ? <WaystoneTab selection={waystone} mods={waystoneData.mods} onChange={changeWaystone} /> : null}
+        {tab === "tablets" || tab === "relics"
+          ? (() => {
+              const list = tab === "tablets" ? tabletList : relicList;
+              if (list.isError) return <p className="text-sm text-danger-400">{t("regex.listFailed")}</p>;
+              if (!list.data) return <Spinner />;
+              return <ModPicker pick={picks[tab]} mods={list.data.mods} onChange={(next) => changePick(tab, next)} />;
+            })()
+          : null}
 
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-ink-100">{t("regex.savedTitle")}</h2>
@@ -403,48 +427,61 @@ function WaystoneTab({ selection, mods, onChange }: { selection: WaystoneSelecti
         </section>
       </div>
 
-      <section className="flex flex-col gap-2 rounded-panel bg-base-900 p-4 ring-1 ring-line">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-4 text-xs font-semibold">
-            <span className="text-danger-400">{t("regex.wsAvoid")}</span>
-            <span className="text-success-400">{t("regex.wsWant")}</span>
-          </div>
-          <div role="radiogroup" aria-label={t("regex.wsWant")} className="flex gap-1">
-            {(["any", "all"] as const).map((mode) => (
-              <button key={mode} type="button" role="radio" aria-checked={selection.wantMode === mode} onClick={() => onChange({ ...selection, wantMode: mode })} className={SEGMENT}>
-                {t(mode === "any" ? "regex.wsWantAny" : "regex.wsWantAll")}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="text-xs text-ink-500">{t("regex.wsShortHint")}</p>
-        <ul className="flex flex-col">
-          {mods.map((mod) => {
-            const avoid = selection.avoid.includes(mod.id);
-            const want = selection.want.includes(mod.id);
-            return (
-              <li key={mod.id} className={clsx("flex items-center gap-3 rounded-md px-2 py-1 odd:bg-[var(--ui-row-alt)]", avoid && "bg-danger-500/10", want && "bg-success-500/10")}>
-                <input
-                  type="checkbox"
-                  checked={avoid}
-                  aria-label={t("regex.wsAvoidLabel", { mod: mod.text })}
-                  onChange={() => onChange({ ...selection, avoid: toggle(selection.avoid, mod.id), want: selection.want.filter((id) => id !== mod.id) })}
-                  className="accent-danger-500"
-                />
-                <input
-                  type="checkbox"
-                  checked={want}
-                  aria-label={t("regex.wsWantLabel", { mod: mod.text })}
-                  onChange={() => onChange({ ...selection, want: toggle(selection.want, mod.id), avoid: selection.avoid.filter((id) => id !== mod.id) })}
-                  className="accent-success-500"
-                />
-                <span className={clsx("min-w-0 flex-1 text-sm", avoid ? "text-ink-500 line-through" : "text-ink-200")}>{mod.text}</span>
-                <code className="shrink-0 text-[11px] text-ink-500">{mod.short}</code>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <ModPicker pick={selection} mods={mods} onChange={(pick) => onChange({ ...selection, ...pick })} />
     </div>
+  );
+}
+
+/**
+ * A lista de mods com "não pode ter" (vermelho) e "quero" (verde), e se precisa de todos os marcados ou basta um. A
+ * mesma para waystones, tablets e relíquias.
+ */
+function ModPicker({ pick, mods, onChange }: { pick: ModPick; mods: readonly WaystoneMod[]; onChange: (next: ModPick) => void }) {
+  const t = useT();
+  const toggle = (list: readonly string[], id: string) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
+  const base = { avoid: pick.avoid, want: pick.want, wantMode: pick.wantMode };
+  return (
+    <section className="flex flex-col gap-2 rounded-panel bg-base-900 p-4 ring-1 ring-line">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-4 text-xs font-semibold">
+          <span className="text-danger-400">{t("regex.wsAvoid")}</span>
+          <span className="text-success-400">{t("regex.wsWant")}</span>
+        </div>
+        <div role="radiogroup" aria-label={t("regex.wsWant")} className="flex gap-1">
+          {(["any", "all"] as const).map((mode) => (
+            <button key={mode} type="button" role="radio" aria-checked={pick.wantMode === mode} onClick={() => onChange({ ...base, wantMode: mode })} className={SEGMENT}>
+              {t(mode === "any" ? "regex.wsWantAny" : "regex.wsWantAll")}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-ink-500">{t("regex.wsShortHint")}</p>
+      <ul className="flex flex-col">
+        {mods.map((mod) => {
+          const avoid = pick.avoid.includes(mod.id);
+          const want = pick.want.includes(mod.id);
+          return (
+            <li key={mod.id} className={clsx("flex items-center gap-3 rounded-md px-2 py-1 odd:bg-[var(--ui-row-alt)]", avoid && "bg-danger-500/10", want && "bg-success-500/10")}>
+              <input
+                type="checkbox"
+                checked={avoid}
+                aria-label={t("regex.wsAvoidLabel", { mod: mod.text })}
+                onChange={() => onChange({ ...base, avoid: toggle(pick.avoid, mod.id), want: pick.want.filter((id) => id !== mod.id) })}
+                className="accent-danger-500"
+              />
+              <input
+                type="checkbox"
+                checked={want}
+                aria-label={t("regex.wsWantLabel", { mod: mod.text })}
+                onChange={() => onChange({ ...base, want: toggle(pick.want, mod.id), avoid: pick.avoid.filter((id) => id !== mod.id) })}
+                className="accent-success-500"
+              />
+              <span className={clsx("min-w-0 flex-1 text-sm", avoid ? "text-ink-500 line-through" : "text-ink-200")}>{mod.text}</span>
+              <code className="shrink-0 text-[11px] text-ink-500">{mod.short}</code>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
