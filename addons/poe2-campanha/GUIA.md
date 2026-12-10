@@ -6,8 +6,8 @@ Um guia da campanha sobre o jogo, na ordem da rota: o nível sugerido de cada á
 
 1. Abra o jogo e o painel **Campanha** aparece sobre ele, na área atual.
 2. Ao entrar numa área nova, a campanha avança sozinha: a anterior fica marcada como concluída.
-3. Quer avançar ou voltar à mão? **Ctrl+Alt+PageDown** e **Ctrl+Alt+PageUp**.
-4. **Ctrl+Alt+G** abre a edição no jogo: escrever a nota da área, ir direto para uma área, marcar e desmarcar.
+3. Quer avançar ou voltar à mão? **Alt+PageDown** e **Alt+PageUp**.
+4. **Alt+F3** abre a edição no jogo: escrever a nota da área, ir direto para uma área, marcar e desmarcar.
 
 Para saber em que área você entrou, o addon lê o **Client.txt**, o log que o próprio jogo grava na pasta dele. É só leitura do arquivo: o jogo não é aberto nem tocado. A campanha só avança pelo log: voltar à cidade não desmarca nada. Dá para desligar na interface do addon, e lá também dá para escolher a pasta do jogo se ele estiver instalado fora do lugar comum.
 

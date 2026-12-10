@@ -41,7 +41,7 @@
         "en": "Advance to the Next Area",
         "es": "Avanzar a la siguiente zona"
       },
-      "default": "Ctrl+Alt+PageDown"
+      "default": "Alt+PageDown"
     },
     {
       "id": "previous",
@@ -50,7 +50,7 @@
         "en": "Back to the Previous Area",
         "es": "Volver a la zona anterior"
       },
-      "default": "Ctrl+Alt+PageUp"
+      "default": "Alt+PageUp"
     },
     {
       "id": "campaign",
@@ -59,7 +59,7 @@
         "en": "Edit the Campaign in the Game",
         "es": "Editar la campaña en el juego"
       },
-      "default": "Ctrl+Alt+KeyG"
+      "default": "Alt+F3"
     }
   ],
   "access": [

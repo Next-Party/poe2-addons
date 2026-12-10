@@ -4,7 +4,7 @@ Saber quanto vale uma moeda, um omen, uma runa ou uma gema sem sair do jogo. O v
 
 ## Como usar
 
-1. No jogo, aperte **Ctrl+Alt+X**: o câmbio abre sobre a tela, com a busca pronta para digitar.
+1. No jogo, aperte **Alt+F1**: o câmbio abre sobre a tela, com a busca pronta para digitar.
 2. A lista começa pelos itens mais negociados, com o valor e a variação do dia. Digite parte do nome para achar um item.
 3. **Esc**, o atalho de novo ou um clique no jogo fecham o câmbio.
 
