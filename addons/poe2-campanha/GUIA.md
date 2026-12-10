@@ -20,6 +20,10 @@ Para saber em que área você entrou, o addon lê o **Client.txt**, o log que o 
 
 > O passo atual e as notas ficam neste computador. As áreas vêm dos dados públicos do jogo, com os nomes oficiais em português e espanhol.
 
+## Mapa da área
+
+O painel **Mapa da área** mostra, para a área atual da campanha, as pistas do minimapa: o trecho que aparece logo ao entrar. Aperte **Alt+F7**, clique na pista que bate com o seu minimapa e, se houver, na seguinte, até chegar ao desenho com o caminho até a saída, os pontos de interesse e os chefes. **Ver exemplos** mostra formatos que a área pode ter. Voltar ao jogo devolve o mouse.
+
 ## Perguntas frequentes
 
 ### Perdi o progresso ao trocar de personagem?

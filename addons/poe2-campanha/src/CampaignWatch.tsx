@@ -10,6 +10,8 @@ import { createLogTail, enterArea } from "./game-log";
 
 /** O atalho de editar foi apertado: o painel abre a edição (ou fecha, se já estava aberta). */
 export const CAMPAIGN_EDIT = "campaign.edit";
+/** O atalho do mapa foi apertado: o painel do mapa pega o mouse para a pessoa escolher a pista (ou solta, se já pegou). */
+export const MAP_PICK = "campaign.map";
 
 /**
  * De quanto em quanto tempo olha se o log cresceu. Um erro solto (o antivírus segurando o arquivo um instante) só faz
@@ -93,5 +95,11 @@ export function CampaignWatch() {
     if (!accelerator) return;
     return desktopAddonShortcut("campaign")?.listen([accelerator], () => sendTo("panels", { type: CAMPAIGN_EDIT }));
   }, [edit]);
+  const map = useAddonShortcutKey("map");
+  useEffect(() => {
+    const accelerator = toElectron(map);
+    if (!accelerator) return;
+    return desktopAddonShortcut("map")?.listen([accelerator], () => sendTo("panels", { type: MAP_PICK }));
+  }, [map]);
   return null;
 }

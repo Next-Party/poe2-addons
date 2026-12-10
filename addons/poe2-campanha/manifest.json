@@ -3,7 +3,7 @@
   "name": "PoE2: campanha",
   "game": "path-of-exile-2",
   "description": "O guia de leveling na ordem da rota, com os interlúdios: nível, waypoint, chefes, recompensas permanentes, dica e a sua nota de cada lugar. Avança sozinho ao entrar numa área nova, pelo log que o jogo grava; os atalhos avançam e voltam à mão. Um progresso por personagem, com o tempo de cada ato.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "interface": "interface.html",
   "panels": [
     {
@@ -24,6 +24,16 @@
           "default": false
         }
       ]
+    },
+    {
+      "id": "mapa",
+      "name": "Mapa da área",
+      "url": "mapa.html",
+      "width": 280,
+      "position": {
+        "x": 0.98,
+        "y": 0.62
+      }
     }
   ],
   "background": "background.html",
@@ -60,6 +70,15 @@
         "es": "Editar la campaña en el juego"
       },
       "default": "Alt+F3"
+    },
+    {
+      "id": "map",
+      "label": {
+        "pt-BR": "Escolher a pista do mapa da área",
+        "en": "Pick the Area Map Clue",
+        "es": "Elegir la pista del mapa de la zona"
+      },
+      "default": "Alt+F7"
     }
   ],
   "access": [
@@ -67,7 +86,7 @@
     "As zonas vêm de dados públicos do jogo.",
     "A etapa e as anotações ficam neste PC.",
     "Atalhos de teclado para avançar, voltar e editar a campanha sobre o jogo.",
-    "Um painel sobre o jogo."
+    "Dois painéis sobre o jogo: a campanha e o mapa da área."
   ],
   "folders": [
     {
