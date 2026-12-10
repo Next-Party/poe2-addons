@@ -66,9 +66,9 @@ export const SAMPLE_PHASED_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <PathOfBuilding2>
   <Build level="70" className="Ranger" ascendClassName="Deadeye" mainSocketGroup="1"/>
   <Tree activeSpec="1">
-    <Spec title="Level 1-25" nodes="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22"/>
-    <Spec title="Level 25-60" nodes="${Array.from({ length: 58 }, (_, index) => index + 1).join(",")}"/>
-    <Spec title="Endgame" nodes="${Array.from({ length: 98 }, (_, index) => index + 1).join(",")}"/>
+    <Spec title="Level 1-25" nodes="4,60,65,71,95,97,144,151,178,229,244,270,290,55,94"/>
+    <Spec title="Level 25-60" nodes="4,60,65,71,95,97,144,151,178,229,244,270,290,296,315,326,327,328,331,94,116,336,338"/>
+    <Spec title="Endgame" nodes="4,60,65,71,95,97,144,151,178,229,244,270,290,296,315,326,327,328,331,354,364,375,419,440,94,116,336,338,261,52"/>
   </Tree>
   <Skills activeSkillSet="1">
     <SkillSet id="1" title="Act 1-2">

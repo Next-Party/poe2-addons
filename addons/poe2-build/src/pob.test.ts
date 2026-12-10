@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodePobCode, encodeParty, levelRange, MAX_PAYLOAD, parsePhases, parsePob, phaseFor, phaseKey, readParty } from "./pob";
+import { decodePobCode, encodeParty, levelRange, MAX_PAYLOAD, parsePhases, parsePob, phaseFor, phaseKey, previousPhase, readParty, treeChange } from "./pob";
 import { encodePobCode, SAMPLE_POB_XML } from "./pob-sample";
 
 describe("código do Path of Building", () => {
@@ -82,9 +82,15 @@ Crude Bow</Item>
 </PathOfBuilding2>`;
     const phases = parsePhases(xml);
     expect(phases.trees).toEqual([
-      { title: "Level 1-25", min: 1, max: 25, nodes: 3 },
-      { title: "Level 25+", min: 25, max: null, nodes: 5 },
+      { title: "Level 1-25", min: 1, max: 25, nodes: 3, hashes: [1, 2, 3] },
+      { title: "Level 25+", min: 25, max: null, nodes: 5, hashes: [1, 2, 3, 4, 5] },
     ]);
+    // Da primeira árvore para a segunda: pegar o 4 e o 5, nada a tirar.
+    const now = phaseFor(phases.trees, 30)!;
+    expect(previousPhase(phases.trees, now)?.title).toBe("Level 1-25");
+    expect(treeChange(previousPhase(phases.trees, now), now)).toEqual({ take: [4, 5], drop: [] });
+    expect(treeChange({ ...now, hashes: [1, 9] }, now)).toEqual({ take: [2, 3, 4, 5], drop: [9] });
+    expect(previousPhase(phases.trees, phaseFor(phases.trees, 1))).toBeNull();
     expect(phases.skills.map((set) => [set.title, set.min, set.main])).toEqual([
       ["Act 1", 1, "Lightning Arrow"],
       ["Act 3", 29, "Tornado Shot"],

@@ -13,6 +13,7 @@ Mostrar a sua build para a party e ver a de cada um, sem mandar print nem link. 
 Os guias (Maxroll, Mobalytics, o próprio Path of Building) guardam no código uma árvore, um conjunto de gemas e um de itens para cada fase, com o nível no título: "Level 1-12", "Act 2", "Endgame". O addon lê todos e, pelo nível do seu personagem, mostra o que usar agora.
 
 - **O nível vem do log do jogo**: o addon lê o **Client.txt**, que o próprio jogo grava, e vê a linha de quando o personagem sobe de nível. É só leitura do arquivo: o jogo não é aberto nem tocado. Sem o app, ou antes do primeiro nível, dá para digitar o nível na interface.
+- **O que mudar na árvore**: ao chegar numa fase nova, o painel diz os notáveis e keystones a pegar e a tirar desde a árvore da fase anterior, com o nome da árvore oficial, e quantas passivas pequenas mudam.
 - **Aviso de fase nova**: quando o nível chega numa fase nova, o painel **Fase da build** avisa sobre o jogo e toca um som.
 - Na interface, a lista de todas as fases mostra a faixa de nível que o addon entendeu de cada título.
 

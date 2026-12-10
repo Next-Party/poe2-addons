@@ -88,9 +88,9 @@ export function BuildWatch() {
   const me = useCurrentUserId();
   const { mine, save } = useMyBuild();
 
-  // A build guardada antes das fases (0.1.0) ganha as fases uma vez, do código que ficou guardado.
+  // A build guardada antes das fases (0.1.0) ou dos nós de cada árvore (0.2.0) ganha as fases uma vez, do código.
   useEffect(() => {
-    if (!mine || mine.phases) return;
+    if (!mine || (mine.phases && mine.phases.trees.every((tree) => tree.hashes))) return;
     void decodePobCode(mine.code)
       .then((xml) => save({ ...mine, phases: parsePhases(xml) }))
       .catch(() => undefined);

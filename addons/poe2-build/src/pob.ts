@@ -171,6 +171,8 @@ export interface PhaseEntry {
 
 export interface PhaseTree extends PhaseEntry {
   nodes: number;
+  /** Os nós alocados (o id da árvore oficial); a build guardada antes da 0.3.0 não tem e ganha ao abrir. */
+  hashes?: number[];
 }
 
 export interface PhaseSkills extends PhaseEntry {
@@ -229,6 +231,21 @@ export function phaseFor<T extends PhaseEntry>(list: readonly T[], level: number
   return started[0] ?? [...known].sort((a, b) => a.min! - b.min!)[0]!;
 }
 
+/** A fase de antes desta, pela ordem do nível em que começam; nula na primeira ou sem nível no título. */
+export function previousPhase<T extends PhaseEntry>(list: readonly T[], current: T | null): T | null {
+  if (!current || current.min === null) return null;
+  const known = list.filter((entry) => entry.min !== null).sort((a, b) => a.min! - b.min!);
+  const index = known.indexOf(current);
+  return index > 0 ? known[index - 1]! : null;
+}
+
+/** O que muda na árvore de uma fase para a outra: os nós a pegar e os a tirar. */
+export function treeChange(before: PhaseTree | null, now: PhaseTree): { take: number[]; drop: number[] } {
+  const was = new Set(before?.hashes ?? []);
+  const is = new Set(now.hashes ?? []);
+  return { take: [...is].filter((hash) => !was.has(hash)), drop: [...was].filter((hash) => !is.has(hash)) };
+}
+
 /** Uma chave curta das três fases de um nível: muda quando chega uma fase nova. */
 export function phaseKey(phases: BuildPhases, level: number): string {
   return [phaseFor(phases.trees, level), phaseFor(phases.skills, level), phaseFor(phases.items, level)].map((entry) => entry?.title ?? "").join("|");
@@ -268,6 +285,8 @@ function readItems(set: Element | null | undefined, byId: Map<string, string>): 
 }
 
 const MAX_PHASES = 20;
+/** Mais que os pontos de uma árvore inteira, com folga para as ascensões. */
+const MAX_NODES = 400;
 const titleOf = (element: Element, fallback: string) => (attr(element, "title").trim() || fallback).slice(0, 80);
 
 /** Todas as fases do código: cada árvore, cada conjunto de gemas e cada conjunto de itens, com a faixa de nível. */
@@ -280,7 +299,12 @@ export function parsePhases(xml: string, parser: DOMParser = new DOMParser()): B
     .slice(0, MAX_PHASES)
     .map((spec, index) => {
       const title = titleOf(spec, `#${index + 1}`);
-      return { title, ...levelRange(title), nodes: attr(spec, "nodes").split(",").filter(Boolean).length };
+      const hashes = attr(spec, "nodes")
+        .split(",")
+        .map(Number)
+        .filter((hash) => Number.isInteger(hash) && hash > 0)
+        .slice(0, MAX_NODES);
+      return { title, ...levelRange(title), nodes: hashes.length, hashes };
     });
 
   const skillsRoot = doc.querySelector("Skills");
