@@ -89,6 +89,19 @@ export function updateActiveProgress(change: (progress: Progress) => Progress): 
   return next;
 }
 
+/**
+ * O log disse que este personagem subiu de nível: se a campanha tem um com o mesmo nome (sem diferença de maiúsculas),
+ * ele passa a ser o ativo. Devolve se trocou.
+ */
+export function activateByName(name: string): boolean {
+  const chars = readCharacters();
+  const wanted = name.trim().toLowerCase();
+  const match = chars.list.find((item) => item.name.trim().toLowerCase() === wanted);
+  if (!match || match.id === chars.active) return false;
+  writeCharacters({ ...chars, active: match.id });
+  return true;
+}
+
 export interface CharactersApi {
   chars: Characters;
   active: Character;

@@ -115,6 +115,7 @@ export function CampaignInterface() {
               {t("poe2.campCharRemove")}
             </Button>
           ) : null}
+          <p className="w-full text-xs text-ink-500">{t("poe2.campCharNameHint")}</p>
         </section>
 
         {step ? (
