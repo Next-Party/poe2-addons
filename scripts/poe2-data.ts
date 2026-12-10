@@ -12,7 +12,7 @@
   Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes em português e espanhol vêm de
   scripts/game-names.json, gerado à parte por scripts/poe2-names.ts. Os nomes e dados são da Grinding Gear Games.
 */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { shortestUnique, withHash } from "./lib/short-terms.ts";
 
@@ -328,5 +328,14 @@ const relics = shortList(
   RELIC_LINES,
 );
 writeFileSync(join(out, "relics.json"), JSON.stringify({ source, mods: relics }));
+
+// O Instill vem do cliente do jogo (npm run names grava scripts/game-instill.json); sem ele, o addon avisa.
+const instillFile = join(import.meta.dirname, "game-instill.json");
+if (existsSync(instillFile)) {
+  const instill = JSON.parse(readFileSync(instillFile, "utf8")) as { extracted: string; recipes: unknown[] };
+  writeFileSync(join(out, "instill.json"), JSON.stringify({ source: { from: "cliente do jogo", gameVersion, extracted: instill.extracted }, recipes: instill.recipes }));
+} else {
+  console.warn("Sem scripts/game-instill.json: rode npm run names para o addon do Instill ter as receitas.");
+}
 
 console.log(`PoE2 ${gameVersion}: ${Object.keys(items).length} itens, ${zoneCount} áreas em ${storyActs.length} atos e ${interludeNumbers.length} interlúdios, ${mods.length} mods de craft em ${classes.length} classes, ${waystones.length} mods de waystone, ${tablets.length} de tablet e ${relics.length} de relíquia.`);

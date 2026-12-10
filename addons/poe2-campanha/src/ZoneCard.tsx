@@ -49,8 +49,10 @@ export function levelText(t: Translator, step: Pick<Step, "town" | "level">): st
 export function ZoneCard({ step, steps, note, compact = false }: { step: Step; steps: readonly Step[]; note?: string; compact?: boolean }) {
   const t = useT();
   const locale = useLocale();
-  const links = connectionNames(step, steps);
   const next = steps[step.index + 1];
+  // "Leva a" só quando diz algo além da próxima área da rota.
+  const links = connectionNames(step, steps);
+  const showLinks = links.length > 0 && !(links.length === 1 && links[0] === next?.name);
   const level = shownLevel(step);
   const tip = step.tip?.[locale] ?? step.tip?.en;
   return (
@@ -61,7 +63,7 @@ export function ZoneCard({ step, steps, note, compact = false }: { step: Step; s
       <p className={clsx("font-display font-semibold text-accent-300", compact ? "text-sm" : "text-lg")}>{step.name}</p>
       <p className="flex flex-wrap gap-x-3 text-ink-300">
         {level !== null ? <span>{t("poe2.campLevel", { level })}</span> : null}
-        {step.town ? <span className="text-success-400">{t("poe2.campTown")}</span> : null}
+        {step.town ? <span className="text-ink-100">{t("poe2.campTown")}</span> : null}
         {step.waypoint && !step.town ? <span>{t("poe2.campWaypoint")}</span> : null}
         {step.optional ? <span className="text-ink-500">{t("poe2.campOptional")}</span> : null}
         {step.bosses > 0 && !step.bossNames?.length ? <span className="text-warning-400">{t("poe2.campBosses", { count: step.bosses })}</span> : null}
@@ -70,14 +72,14 @@ export function ZoneCard({ step, steps, note, compact = false }: { step: Step; s
       {step.rewards?.length ? (
         <ul className="flex flex-wrap gap-1" aria-label={t("poe2.campRewards")}>
           {step.rewards.map((reward, index) => (
-            <li key={index} className="rounded bg-base-800 px-1.5 py-0.5 text-accent-300 ring-1 ring-accent-500 ring-inset">
-              {rewardText(t, reward, locale)}
+            <li key={index} className="rounded bg-base-800 px-1.5 py-0.5 text-accent-300">
+              ★ {rewardText(t, reward, locale)}
             </li>
           ))}
         </ul>
       ) : null}
       {tip && !compact ? <p className="text-ink-300">{tip}</p> : null}
-      {links.length > 0 && !compact ? <p className="text-ink-400">{t("poe2.campLinks", { names: links.join(", ") })}</p> : null}
+      {showLinks && !compact ? <p className="text-ink-400">{t("poe2.campLinks", { names: links.join(", ") })}</p> : null}
       {next ? (
         <p className="text-ink-400">
           {t("poe2.campNext")} <span className="text-ink-200">{next.name}</span>

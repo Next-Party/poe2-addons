@@ -89,15 +89,20 @@ export function BuildInterface() {
           {mine ? (
             <div className="flex flex-col gap-3 rounded-panel bg-base-900 p-4 ring-1 ring-line">
               <BuildView build={mine.build} />
-              <BuildTreeTools tree={mine.build.tree} pobCode={mine.code} />
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => void navigator.clipboard?.writeText(mine.code)}>
-                  {t("poe2.buildCopyCode")}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => save(null)}>
-                  {t("poe2.buildRemove")}
-                </Button>
-              </div>
+              <BuildTreeTools
+                tree={mine.build.tree}
+                pobCode={mine.code}
+                actions={
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => void navigator.clipboard?.writeText(mine.code)}>
+                      {t("poe2.buildCopyCode")}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="ml-auto" onClick={() => save(null)}>
+                      {t("poe2.buildRemove")}
+                    </Button>
+                  </>
+                }
+              />
             </div>
           ) : (
             <p className="text-sm text-ink-500">{t("poe2.buildMineEmpty")}</p>

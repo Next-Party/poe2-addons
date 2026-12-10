@@ -120,7 +120,7 @@ export function CampaignInterface() {
 
         {step ? (
           <section className="grid gap-4 md:grid-cols-[1fr_300px]">
-            <div className="flex flex-col gap-3 rounded-panel bg-base-900 p-4 text-sm ring-1 ring-accent-500">
+            <div className="flex flex-col gap-3 rounded-panel bg-base-900 p-4 text-sm ring-1 ring-line-strong">
               {finished ? <p className="font-semibold text-success-400">{t("poe2.campFinished")}</p> : null}
               <ZoneCard step={step} steps={steps} />
               <div className="flex gap-2">

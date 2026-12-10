@@ -246,12 +246,15 @@ function Simulator({ file }: { file: CraftingFile }) {
               className={clsx(FIELD, "w-24 text-right tabular-nums")}
             />
           </label>
-          <Button size="sm" variant="outline" onClick={() => restart()}>
-            {t("craft.restart")}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={undo} disabled={past.length === 0}>
-            {t("craft.undo")}
-          </Button>
+          {/* Desfazer e recomeçar andam juntos: quebram de linha juntos, sem um botão solto embaixo. */}
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={undo} disabled={past.length === 0}>
+              {t("craft.undo")}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => restart()}>
+              {t("craft.restart")}
+            </Button>
+          </div>
         </div>
 
         {item ? <ItemView item={item} /> : null}
@@ -309,24 +312,26 @@ function Simulator({ file }: { file: CraftingFile }) {
         <section className="flex flex-col gap-2 rounded-panel bg-base-900 p-4 ring-1 ring-line">
           <h2 className="text-sm font-semibold text-ink-100">{t("craft.currencies")}</h2>
           {TIERED.map(({ kind, name }) => (
-            <div key={kind} className="flex flex-col gap-1 border-b border-line pb-2 last:border-b-0">
+            // Uma linha por moeda: o botão de usar e, ao lado, o tier (sem uma faixa extra para cada uma).
+            <div key={kind} className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => use({ kind, tier: tiers[kind], omens: omensFor(kind) })}
-                className="truncate rounded-md bg-base-800 px-3 py-1.5 text-left text-sm text-rarity-currency hover:bg-base-700"
+                title={currencyName({ kind, tier: tiers[kind] })}
+                className="min-w-0 flex-1 truncate rounded-md bg-base-800 px-3 py-1.5 text-left text-sm text-rarity-currency hover:bg-base-700"
               >
                 {currencyName({ kind, tier: tiers[kind] })}
               </button>
-              <div role="radiogroup" aria-label={name} className="flex gap-1">
+              <div role="radiogroup" aria-label={name} className="flex shrink-0 rounded-md p-0.5 ring-1 ring-line ring-inset">
                 {(["base", "greater", "perfect"] as const).map((tier) => (
                   <button
                     key={tier}
                     type="button"
                     role="radio"
                     aria-checked={tiers[kind] === tier}
-                    title={tier === "base" ? undefined : t("craft.tierMin", { level: MIN_LEVEL[kind][tier] })}
+                    title={tier === "base" ? t(TIER_NAMES[tier]) : `${t(TIER_NAMES[tier])}: ${t("craft.tierMin", { level: MIN_LEVEL[kind][tier] })}`}
                     onClick={() => setTiers((current) => ({ ...current, [kind]: tier }))}
-                    className="rounded px-2 py-0.5 text-[11px] text-ink-400 hover:bg-base-800 aria-checked:bg-base-700 aria-checked:text-ink-100"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-ink-500 hover:text-ink-200 aria-checked:bg-base-700 aria-checked:text-ink-100"
                   >
                     {t(TIER_NAMES[tier])}
                   </button>

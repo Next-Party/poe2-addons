@@ -42,7 +42,7 @@ export function PhasePanel() {
   const fresh = notice && notice.level === level.level && now - notice.at < NOTICE_MS;
   return (
     <PanelBody label={t("poe2.phaseTitle")} className="gap-1.5">
-      <p className="text-ink-300">{levelText(t, level)}</p>
+      <p className="text-ink-300">{levelText(t, level, true)}</p>
       {fresh ? <p className="font-semibold text-accent-300">{t("poe2.phaseNew", { level: level.level })}</p> : null}
       <PhaseView phases={phases} level={level.level} compact />
     </PanelBody>

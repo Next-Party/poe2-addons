@@ -197,7 +197,7 @@ export function renderCatalog(game: CatalogGame, manifests: CatalogManifest[]): 
 <header class="flex flex-col gap-4">
   <p class="text-xs font-semibold uppercase tracking-widest text-brand-400">NextParty · addons</p>
   <h1 class="font-display text-3xl font-bold text-ink-100 sm:text-4xl">Addons do ${escapeHtml(game.name)}</h1>
-  <p class="max-w-2xl text-base leading-relaxed text-ink-300">Câmbio, consulta de item, build e filtro da party e o guia da campanha, sobre o jogo, sem alt-tab. Cada addon tem um guia com o que ele faz, os atalhos e o que ele acessa, e dá para testar aqui mesmo antes de instalar. Todos são grátis e de código aberto.</p>
+  <p class="max-w-2xl text-base leading-relaxed text-ink-300">Câmbio, consulta de item, campanha, build da party, regex, craft e mais, sobre o jogo e sem alt-tab. Cada addon tem um guia e dá para testar aqui mesmo antes de instalar. Todos são grátis e de código aberto.</p>
   <p class="flex flex-wrap gap-3"><a class="${button(true)}" href="${INSTALL_URL}" rel="noopener">Instalar no NextParty</a><a class="${button(false)}" href="#addons">Ver os addons</a></p>
 </header>
 <section id="addons" aria-label="Os addons">

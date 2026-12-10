@@ -2,7 +2,7 @@ import { GggNotice } from "@shared/components/Poe2Bits";
 import { type MessageKey, useT } from "@shared/i18n";
 import { useFromBackground } from "@shared/lib/page-messages";
 import { Button } from "@shared/ui/Button";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useRef, useState } from "react";
 import { buildFilter, type Colour, COLOURS, FILTER_FILE, FILTER_FOLDER, type FilterRule, MAX_RULES, cleanNote, parseNames } from "./filter";
 import { useBaseFilter, useMyRules, useUseParty } from "./filter-store";
 import { PARTY_RULES, type PartyRulesState } from "./FilterWatch";
@@ -64,6 +64,7 @@ export function FilterInterface() {
   const [note, setNote] = useState("");
   const [baseError, setBaseError] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
 
   function add() {
     const list = parseNames(names);
@@ -122,20 +123,22 @@ export function FilterInterface() {
 
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-ink-100">{t("poe2tools.filterBase")}</h2>
-          {base ? (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="text-ink-200">{t("poe2tools.filterBaseChosen", { name: base.name, lines: base.text.split("\n").length })}</span>
+          {/* O seletor do navegador vem em inglês e sem o estilo do tema: o botão abre o mesmo seletor escondido. */}
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className={base ? "text-ink-200" : "text-ink-500"}>
+              {base ? t("poe2tools.filterBaseChosen", { name: base.name, lines: base.text.split("\n").length }) : t("poe2tools.filterBaseNone")}
+            </span>
+            <Button size="sm" variant="outline" onClick={() => picker.current?.click()}>
+              {t(base ? "poe2tools.filterBaseSwap" : "poe2tools.filterBasePick")}
+            </Button>
+            {base ? (
               <Button size="sm" variant="ghost" onClick={() => saveBase(null)}>
                 {t("poe2.remove")}
               </Button>
-            </div>
-          ) : (
-            <p className="text-sm text-ink-500">{t("poe2tools.filterBaseNone")}</p>
-          )}
-          <label className="flex flex-col gap-1 text-sm text-ink-300">
-            {t("poe2tools.filterBasePick", { folder: FILTER_FOLDER })}
-            <input type="file" accept=".filter" onChange={chooseBase} className="text-sm text-ink-300 file:mr-3 file:rounded-md file:border-0 file:bg-base-700 file:px-3 file:py-1.5 file:text-ink-100" />
-          </label>
+            ) : null}
+            <input ref={picker} type="file" accept=".filter" onChange={chooseBase} hidden aria-label={t("poe2tools.filterBasePick")} />
+          </div>
+          <p className="text-xs text-ink-500">{t("poe2tools.filterBaseWhere", { folder: FILTER_FOLDER })}</p>
           {baseError ? <p className="text-sm text-danger-400">{t("poe2tools.filterBaseInvalid")}</p> : null}
         </section>
 

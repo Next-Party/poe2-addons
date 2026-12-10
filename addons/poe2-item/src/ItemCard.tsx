@@ -1,4 +1,5 @@
 import { Change, Price, Sparkline, useAmountFormat } from "@shared/components/Poe2Bits";
+import { FlagIcon } from "@shared/ui/icons";
 import { type MessageKey, useT } from "@shared/i18n";
 import { DIVINE, useLeague, useLeagueFile, useNameIndex } from "@shared/lib/poe2-data";
 import { type ModLine, parseItem, type PoeItem, type Rarity } from "@shared/lib/poe2-item";
@@ -97,9 +98,11 @@ function MapMods({ item, compact }: { item: PoeItem; compact: boolean }) {
   const stats = ["Monster Pack Size", "Magic Monsters", "Rare Monsters", "Item Rarity", "Item Quantity", "Revives Available"].filter((name) => item.properties[name]);
   return (
     <div className="flex flex-col gap-1.5">
-      <p className={clsx("font-semibold", hits.length > 0 ? "text-danger-400" : "text-success-400")}>
-        {hits.length > 0 ? t("poe2.mapDanger", { count: hits.length }) : danger.length > 0 ? t("poe2.mapSafe") : t("poe2.mapNoList")}
-      </p>
+      {danger.length > 0 ? (
+        <p className={clsx("font-semibold", hits.length > 0 ? "text-danger-400" : "text-success-400")}>
+          {hits.length > 0 ? t("poe2.mapDanger", { count: hits.length }) : t("poe2.mapSafe")}
+        </p>
+      ) : null}
       {stats.length > 0 && !compact ? (
         <p className="text-[11px] text-ink-400">{stats.map((name) => `${name}: ${item.properties[name]!.replace(/\s*\(augmented\)/, "")}`).join(" · ")}</p>
       ) : null}
@@ -108,22 +111,24 @@ function MapMods({ item, compact }: { item: PoeItem; compact: boolean }) {
         {item.mods.map((mod) => {
           const marked = danger.includes(mod.template);
           return (
-            <li key={`${mod.kind}:${mod.text}`} className="flex items-center justify-between gap-2 py-0.5">
-              <span className={clsx(marked ? "font-semibold text-danger-400" : "text-rarity-magic")}>{mod.text}</span>
+            <li key={`${mod.kind}:${mod.text}`} className="flex items-center justify-between gap-2">
+              <span className={clsx("py-0.5", marked ? "font-semibold text-danger-400" : "text-rarity-magic")}>{mod.text}</span>
               <button
                 type="button"
                 aria-pressed={marked}
                 onClick={() => toggle(mod.template)}
                 title={t(marked ? "poe2.mapUnmark" : "poe2.mapMark")}
                 aria-label={`${t(marked ? "poe2.mapUnmark" : "poe2.mapMark")}: ${mod.text}`}
-                className="shrink-0 rounded px-1.5 py-0.5 text-[11px] text-ink-400 ring-1 ring-line ring-inset hover:text-ink-100 aria-pressed:bg-danger-500 aria-pressed:text-ink-100"
+                className="grid size-6 shrink-0 place-items-center rounded text-ink-500 hover:bg-base-800 hover:text-ink-200 aria-pressed:text-danger-400"
               >
-                {t(marked ? "poe2.mapMarked" : "poe2.mapMarkShort")}
+                <FlagIcon size={14} fill={marked ? "currentColor" : "none"} />
               </button>
             </li>
           );
         })}
       </ul>
+      {/* Sem lista ainda, a frase só ensina a marcar: discreta e depois dos mods. */}
+      {danger.length === 0 && item.mods.length > 0 ? <p className="text-[11px] text-ink-500">{t("poe2.mapNoList")}</p> : null}
     </div>
   );
 }

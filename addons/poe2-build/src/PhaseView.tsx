@@ -11,11 +11,15 @@ export function rangeText(t: Translator, entry: PhaseEntry): string {
   return entry.max !== null ? t("poe2.phaseRange", { min: entry.min, max: entry.max }) : t("poe2.phaseFrom", { min: entry.min });
 }
 
-/** De onde veio o nível: o personagem do log ou o que a pessoa digitou. */
-export function levelText(t: Translator, level: CharacterLevel): string {
-  if (level.from === "log" && level.character) return t("poe2.phaseLevelLog", { name: level.character, cls: level.className ?? "", level: level.level });
-  return t("poe2.phaseLevelManual", { level: level.level });
+/** De onde veio o nível: o personagem do log ou o que a pessoa digitou. `short` (o painel) diz só quem e o nível. */
+export function levelText(t: Translator, level: CharacterLevel, short = false): string {
+  if (level.from === "log" && level.character)
+    return t(short ? "poe2.phaseLevelShortLog" : "poe2.phaseLevelLog", { name: level.character, cls: level.className ?? "", level: level.level });
+  return t(short ? "poe2.phaseLevelShort" : "poe2.phaseLevelManual", { level: level.level });
 }
+
+/** O título de um bloco no painel sobre o jogo: pequeno, para o conteúdo vir antes. */
+const PANEL_LABEL = "mt-1 text-[10px] font-semibold tracking-wide text-ink-500 uppercase";
 
 /**
  * A fase da build num nível: a árvore, as gemas (o grupo principal inteiro e a gema principal dos outros) e os itens do
@@ -43,9 +47,9 @@ export function PhaseView({ phases, level, compact = false }: { phases: BuildPha
       <TreeChange phases={phases} level={level} compact={compact} />
       {main ? (
         <div>
-          <p className="text-ink-400">
+          <p className={compact ? PANEL_LABEL : "text-ink-400"}>
             {t("poe2.phaseGems")}
-            {label(skills) ? <span className="text-ink-500"> · {label(skills)}</span> : null}
+            {label(skills) ? <span className="font-normal normal-case"> · {label(skills)}</span> : null}
           </p>
           <p className="flex flex-wrap gap-x-2">
             {main.gems.map((gem, index) => (
@@ -59,9 +63,9 @@ export function PhaseView({ phases, level, compact = false }: { phases: BuildPha
       ) : null}
       {equipped.length > 0 ? (
         <div>
-          <p className="text-ink-400">
+          <p className={compact ? PANEL_LABEL : "text-ink-400"}>
             {t("poe2.phaseItems")}
-            {label(items) ? <span className="text-ink-500"> · {label(items)}</span> : null}
+            {label(items) ? <span className="font-normal normal-case"> · {label(items)}</span> : null}
           </p>
           <ul className={clsx(!compact && "grid gap-x-4 sm:grid-cols-2")}>
             {equipped.map((item) => (

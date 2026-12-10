@@ -1,0 +1,16 @@
+{
+  "id": "poe2-instill",
+  "name": "PoE2: Instill",
+  "game": "path-of-exile-2",
+  "description": "As passivas notáveis que as emoções destiladas dão no amuleto: procure a passiva e veja as três emoções, ou diga quantas emoções você tem e veja o que dá para fazer. Com os nomes oficiais em português e espanhol.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [],
+  "permissions": [],
+  "theme": "poe2",
+  "access": [
+    "As receitas vêm dos dados do jogo, publicados neste mesmo site.",
+    "As emoções que você tem ficam neste PC.",
+    "Nada sai deste PC."
+  ]
+}
