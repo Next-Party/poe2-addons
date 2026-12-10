@@ -31,7 +31,7 @@
         "en": "Open and Close the Regexes in the Game",
         "es": "Abrir y cerrar los regex en el juego"
       },
-      "default": "Ctrl+Alt+KeyR"
+      "default": "Alt+F5"
     }
   ],
   "access": [

@@ -31,7 +31,7 @@
         "en": "Open and Close the Services in the Game",
         "es": "Abrir y cerrar los servicios en el juego"
       },
-      "default": "Ctrl+Alt+KeyS"
+      "default": "Alt+F6"
     }
   ],
   "access": [
