@@ -3,6 +3,7 @@ import clsx from "clsx";
 import type { CharacterLevel } from "./build-store";
 import { RARITY_CLASS } from "./BuildView";
 import { type BuildPhases, type PhaseEntry, phaseFor } from "./pob";
+import { TreeChange } from "./TreeChange";
 
 /** "12–24", "65+" ou nada, pela faixa do título. */
 export function rangeText(t: Translator, entry: PhaseEntry): string {
@@ -39,6 +40,7 @@ export function PhaseView({ phases, level, compact = false }: { phases: BuildPha
           {tree.nodes > 0 ? <span className="text-ink-500"> · {t("poe2.buildNodes", { count: tree.nodes })}</span> : null}
         </p>
       ) : null}
+      <TreeChange phases={phases} level={level} compact={compact} />
       {main ? (
         <div>
           <p className="text-ink-400">

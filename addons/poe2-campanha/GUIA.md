@@ -13,7 +13,7 @@ Para saber em que área você entrou, o addon lê o **Client.txt**, o log que o 
 
 ## O que mais dá para fazer
 
-- **Um progresso por personagem**, com o tempo de cada ato.
+- **Um progresso por personagem**, com o tempo de cada ato. Dê a cada um o mesmo nome do jogo: quando ele subir de nível, a campanha troca para ele sozinha.
 - **Pular áreas opcionais**: avançar e voltar passam direto pelo que está fora da história.
 - **Notas**: o que fazer em cada área (a gema para pegar, o atalho, o chefe). Dá para exportar e importar as notas.
 - **Desmarcar** uma área concluída volta a campanha para ela.

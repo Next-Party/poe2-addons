@@ -78,6 +78,57 @@ export function useCharacterLevel(): [CharacterLevel | null, (next: CharacterLev
   return [level, save];
 }
 
+/*
+  Os personagens que o log mostrou subindo de nível, e o da build. O log só diz o nome quando o personagem sobe de
+  nível, então "o último que subiu" é o que está jogando; escolher um nome faz o addon ignorar os outros.
+*/
+
+const SEEN_KEY = "poe2-build.seen";
+const CHARACTER_KEY = "poe2-build.character";
+const MAX_SEEN = 20;
+
+export type SeenCharacters = Record<string, { level: number; className: string; at: number }>;
+
+export function readSeen(): SeenCharacters {
+  try {
+    const value = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "{}") as unknown;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(
+      Object.entries(value as Record<string, SeenCharacters[string]>).filter(([name, entry]) => name.length <= 40 && entry && Number.isInteger(entry.level) && typeof entry.at === "number"),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** Guarda o nível de um personagem do log; acima do limite, sai o que subiu há mais tempo. */
+export function rememberCharacter(name: string, level: number, className: string, at: number): void {
+  const seen = { ...readSeen(), [name]: { level, className, at } };
+  const kept = Object.entries(seen)
+    .sort((a, b) => b[1].at - a[1].at)
+    .slice(0, MAX_SEEN);
+  localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(kept)));
+}
+
+/** O personagem da build; nulo: o último que subiu de nível. */
+export const readBuildCharacter = (): string | null => localStorage.getItem(CHARACTER_KEY);
+
+export function useBuildCharacter(): { character: string | null; seen: SeenCharacters; choose: (name: string | null) => void } {
+  const [character, setCharacter] = useState<string | null>(readBuildCharacter);
+  const [seen, setSeen] = useState<SeenCharacters>(readSeen);
+  useEffect(() => onStorageChange(CHARACTER_KEY, () => setCharacter(readBuildCharacter())), []);
+  useEffect(() => onStorageChange(SEEN_KEY, () => setSeen(readSeen())), []);
+  const choose = useCallback((name: string | null) => {
+    if (name) localStorage.setItem(CHARACTER_KEY, name);
+    else localStorage.removeItem(CHARACTER_KEY);
+    setCharacter(name);
+    // O nível passa a ser o do escolhido, se o log já mostrou.
+    const entry = name ? readSeen()[name] : null;
+    if (entry) writeLevel({ level: entry.level, character: name!, className: entry.className, from: "log", at: entry.at });
+  }, []);
+  return { character, seen, choose };
+}
+
 /** Chegou uma fase nova (pelo nível do log): o painel mostra o aviso por alguns minutos. */
 export interface PhaseNotice {
   key: string;

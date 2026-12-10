@@ -6,7 +6,7 @@ import { userIdFromIdentity, useVoiceConnectionStore } from "@shared/host/voice"
 import { usePublish } from "@shared/lib/page-messages";
 import { createLogTail, type LevelUp } from "@shared/lib/poe2-log";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { readLevel, useMyBuild, writeLevel, writeNotice } from "./build-store";
+import { readBuildCharacter, readLevel, rememberCharacter, useMyBuild, writeLevel, writeNotice } from "./build-store";
 import { BUILD_APP_ID, type BuildPhases, type BuildSummary, decodePobCode, encodeParty, type PartyMessage, parsePhases, phaseKey, readParty } from "./pob";
 
 /** De quanto em quanto tempo olha o log; um erro solto só tenta de novo, vários seguidos esperam mais. */
@@ -31,9 +31,17 @@ function useLevelFromLog(phasesOf: () => BuildPhases | undefined) {
       let wait = LOG_EVERY_MS;
       try {
         const tick = await tail.tick();
-        const old = tick.history?.levels.at(-1);
+        // O que já estava no log: guarda o último nível de cada personagem e, sem nível digitado, usa o da build.
+        // A hora sai da ordem no log: quem subiu por último fica por último (e primeiro na lista da interface).
+        const history = tick.history?.levels ?? [];
+        history.forEach((up, index) => rememberCharacter(up.character, up.level, up.className, Date.now() - (history.length - index)));
+        const chosen = readBuildCharacter();
+        const ours = (up: LevelUp) => !chosen || up.character.toLowerCase() === chosen.toLowerCase();
+        const old = tick.history?.levels.filter(ours).at(-1);
         if (old && readLevel()?.from !== "manual") store(old);
-        for (const up of tick.levels) {
+        for (const seen of tick.levels) rememberCharacter(seen.character, seen.level, seen.className, Date.now());
+        // Outro personagem subindo de nível não muda a fase da build escolhida.
+        for (const up of tick.levels.filter(ours)) {
           const before = readLevel()?.level;
           store(up);
           const phases = phasesOf();
@@ -88,9 +96,9 @@ export function BuildWatch() {
   const me = useCurrentUserId();
   const { mine, save } = useMyBuild();
 
-  // A build guardada antes das fases (0.1.0) ganha as fases uma vez, do código que ficou guardado.
+  // A build guardada antes das fases (0.1.0) ou dos nós de cada árvore (0.2.0) ganha as fases uma vez, do código.
   useEffect(() => {
-    if (!mine || mine.phases) return;
+    if (!mine || (mine.phases && mine.phases.trees.every((tree) => tree.hashes))) return;
     void decodePobCode(mine.code)
       .then((xml) => save({ ...mine, phases: parsePhases(xml) }))
       .catch(() => undefined);

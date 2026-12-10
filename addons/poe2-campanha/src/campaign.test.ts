@@ -18,7 +18,7 @@ import {
   stepsOf,
   type Progress,
 } from "./campaign";
-import { parseCharacters } from "./campaign-store";
+import { activateByName, CHARS_KEY, parseCharacters, readCharacters } from "./campaign-store";
 
 const zone = (id: string, name: string, level: number, extra: { connections?: string[]; optional?: boolean; town?: boolean } = {}) => ({
   id,
@@ -209,6 +209,21 @@ describe("campanha: áreas e notas", () => {
     expect(notesFromJson({ G1_1: "b" })).toEqual({ G1_1: "b" });
     expect(notesFromJson([1, 2])).toBeNull();
     expect(notesFromJson("texto")).toBeNull();
+  });
+});
+
+describe("campanha: personagem pelo log", () => {
+  it("o personagem que subiu de nível passa a ser o ativo, se a campanha tem um com o mesmo nome", () => {
+    localStorage.setItem(
+      CHARS_KEY,
+      JSON.stringify({ active: "a", list: [{ id: "a", name: "Ana", progress: newProgress() }, { id: "b", name: " Bruno ", progress: newProgress() }] }),
+    );
+    expect(activateByName("bruno")).toBe(true);
+    expect(readCharacters().active).toBe("b");
+    expect(activateByName("Bruno")).toBe(false);
+    expect(activateByName("Caio")).toBe(false);
+    expect(readCharacters().active).toBe("b");
+    localStorage.clear();
   });
 });
 

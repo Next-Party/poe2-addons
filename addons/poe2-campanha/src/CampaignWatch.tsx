@@ -5,7 +5,7 @@ import { sendTo } from "@shared/lib/page-messages";
 import { useZones } from "@shared/lib/poe2-data";
 import { useEffect, useMemo, useRef } from "react";
 import { advance, back, stepsOf } from "./campaign";
-import { readAutoLog, readSkipOptional, updateActiveProgress } from "./campaign-store";
+import { activateByName, readAutoLog, readSkipOptional, updateActiveProgress } from "./campaign-store";
 import { createLogTail, enterArea } from "./game-log";
 
 /** O atalho de editar foi apertado: o painel abre a edição (ou fecha, se já estava aberta). */
@@ -44,7 +44,10 @@ export function CampaignWatch() {
         if (!readAutoLog() || latest.current.length === 0) {
           tail.reset();
         } else {
-          const { areas } = await tail.tick();
+          const { areas, levels } = await tail.tick();
+          // Subiu de nível um personagem que a campanha conhece pelo nome: ele passa a ser o ativo, antes das áreas.
+          const last = levels.at(-1);
+          if (last) activateByName(last.character);
           for (const { area } of areas) updateActiveProgress((progress) => enterArea(latest.current, progress, area, Date.now()));
         }
         fails = 0;
