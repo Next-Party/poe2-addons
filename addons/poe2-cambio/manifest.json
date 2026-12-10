@@ -53,7 +53,7 @@
         "en": "Open and Close the Exchange in the Game",
         "es": "Abrir y cerrar el cambio en el juego"
       },
-      "default": "Ctrl+Alt+KeyX"
+      "default": "Alt+F1"
     }
   ],
   "access": [

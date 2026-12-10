@@ -21,7 +21,10 @@
     "poe2-item",
     "poe2-build",
     "poe2-campanha",
-    "poe2-filtro"
+    "poe2-filtro",
+    "poe2-regex",
+    "poe2-craft",
+    "poe2-servicos"
   ],
   "code": "https://github.com/Next-Party/poe2-addons/tree/main/addons/{id}",
   "notice": "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."

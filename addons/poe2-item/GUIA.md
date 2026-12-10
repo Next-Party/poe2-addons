@@ -5,7 +5,7 @@ Consultar qualquer item do jogo com dois atalhos: o Ctrl+C do próprio jogo e o 
 ## Como usar
 
 1. No jogo, pare o mouse sobre o item e aperte **Ctrl+C** (é o jogo que copia o texto do item).
-2. Aperte **Ctrl+Alt+D**: o painel com a consulta aparece sobre o jogo.
+2. Aperte **Alt+F2**: o painel com a consulta aparece sobre o jogo.
 3. Num waystone ou tablet, clique em **Perigo?** ao lado de um mod que você não quer rodar. Da próxima vez, ele aparece em vermelho, com qualquer valor.
 
 O jogo precisa estar em inglês: o addon lê o texto que o jogo copia.

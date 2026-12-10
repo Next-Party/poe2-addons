@@ -37,7 +37,7 @@ function Helpers({ config, demo, notice }: { config: DemoConfig; demo: DemoHost 
       {readsItem ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-ink-300">
-            No jogo você passa o mouse no item, aperta <kbd className="font-mono text-ink-100">Ctrl+C</kbd> e depois <kbd className="font-mono text-ink-100">Ctrl+Alt+D</kbd>. Aqui também: copie o texto de um item e aperte <kbd className="font-mono text-ink-100">Ctrl+Alt+D</kbd> nesta página (o navegador pede para deixar ler a área de transferência). Ou escolha um item de exemplo:
+            No jogo você passa o mouse no item, aperta <kbd className="font-mono text-ink-100">Ctrl+C</kbd> e depois <kbd className="font-mono text-ink-100">Alt+F2</kbd>. Aqui também: copie o texto de um item e aperte <kbd className="font-mono text-ink-100">Alt+F2</kbd> nesta página (o navegador pede para deixar ler a área de transferência). Ou escolha um item de exemplo:
           </p>
           <div className="flex flex-wrap gap-2">
             {SAMPLES.map((sample) => (

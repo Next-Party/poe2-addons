@@ -1,0 +1,42 @@
+{
+  "id": "poe2-regex",
+  "name": "PoE2: regex da busca",
+  "game": "path-of-exile-2",
+  "description": "Monta o regex para a busca do baú e do vendedor: vida, resistências, velocidade de movimento, nível do item, raridade e mais, com o número mínimo. Guarde os seus e, pelo atalho, copie sobre o jogo.",
+  "version": "0.1.0",
+  "interface": "interface.html",
+  "panels": [
+    {
+      "id": "regex",
+      "name": "Regex",
+      "url": "regex.html",
+      "width": 340,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      }
+    }
+  ],
+  "background": "background.html",
+  "permissions": [
+    "shortcuts",
+    "overlay"
+  ],
+  "theme": "poe2",
+  "shortcuts": [
+    {
+      "id": "regex",
+      "label": {
+        "pt-BR": "Abrir e fechar os regex no jogo",
+        "en": "Open and Close the Regexes in the Game",
+        "es": "Abrir y cerrar los regex en el juego"
+      },
+      "default": "Alt+F5"
+    }
+  ],
+  "access": [
+    "Os regex guardados ficam neste PC.",
+    "Um atalho que abre e fecha o painel.",
+    "Um painel sobre o jogo, que copia o regex para você colar na busca."
+  ]
+}

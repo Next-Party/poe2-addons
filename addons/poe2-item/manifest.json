@@ -41,7 +41,7 @@
         "en": "Look Up the Copied Item",
         "es": "Consultar el objeto copiado"
       },
-      "default": "Ctrl+Alt+KeyD"
+      "default": "Alt+F2"
     }
   ],
   "access": [
