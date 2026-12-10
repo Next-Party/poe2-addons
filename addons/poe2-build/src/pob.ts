@@ -156,6 +156,151 @@ export function parsePob(xml: string, parser: DOMParser = new DOMParser()): Buil
   };
 }
 
+/*
+  As fases da build. Os guias (Maxroll, Mobalytics, o próprio PoB) guardam no mesmo código uma árvore, um conjunto de
+  gemas e um de itens para cada fase, com o título dizendo quando usar ("Level 1-12", "Lvl 30+", "Act 2", "Endgame").
+  O título vira uma faixa de nível, e o nível do personagem escolhe a fase de cada um dos três.
+*/
+
+export interface PhaseEntry {
+  title: string;
+  /** O nível em que a fase começa; nulo quando o título não diz. */
+  min: number | null;
+  max: number | null;
+}
+
+export interface PhaseTree extends PhaseEntry {
+  nodes: number;
+}
+
+export interface PhaseSkills extends PhaseEntry {
+  main: string | null;
+  skills: BuildSkill[];
+}
+
+export interface PhaseItems extends PhaseEntry {
+  items: BuildItem[];
+}
+
+export interface BuildPhases {
+  trees: PhaseTree[];
+  skills: PhaseSkills[];
+  items: PhaseItems[];
+}
+
+/** O nível em que cada ato da campanha costuma começar e terminar (aproximado), para títulos como "Act 2". */
+const ACT_LEVELS: Record<number, [number, number]> = { 1: [1, 15], 2: [15, 29], 3: [29, 44], 4: [44, 55], 5: [55, 65], 6: [55, 65] };
+const ENDGAME = /\b(end\s?game|mapping|maps|mapas|atlas|final|late\s?game|pinnacle|t1[0-9])\b/i;
+const EARLY = /\b(early|start|starter|leveling|levelling|campaign|campanha|in[ií]cio)\b/i;
+
+/** A faixa de nível que o título da fase diz; nulo nos dois lados quando não diz nada. */
+export function levelRange(title: string): { min: number | null; max: number | null } {
+  const text = title.toLowerCase();
+  const level = /(?:lv\.?|lvl\.?|level|n[ií]vel|nv\.?)\s*(\d{1,3})(?:\s*(?:-|–|to|a|até)\s*(\d{1,3}))?/.exec(text);
+  if (level) return { min: Number(level[1]), max: level[2] ? Number(level[2]) : null };
+  // "Acts 1-2" é ato, não nível 1 a 2: o ato vem antes da faixa solta.
+  const act = /\b(?:acts?|atos?|actos?)\s*(\d)(\s*\+)?(?:\s*(?:-|–|to|a|até|e|&)\s*(\d))?/.exec(text);
+  if (act && ACT_LEVELS[Number(act[1])]) {
+    const first = ACT_LEVELS[Number(act[1])]!;
+    // "Act 3+": do ato 3 em diante, sem fim.
+    if (act[2]) return { min: first[0], max: null };
+    const last = ACT_LEVELS[Number(act[3] ?? act[1])] ?? first;
+    return { min: first[0], max: last[1] };
+  }
+  const range = /\b(\d{1,3})\s*(?:-|–|to|até)\s*(\d{1,3})\b/.exec(text);
+  if (range && Number(range[1]) <= 100 && Number(range[2]) <= 100 && Number(range[1]) < Number(range[2])) return { min: Number(range[1]), max: Number(range[2]) };
+  const plus = /\b(\d{1,3})\s*\+/.exec(text);
+  if (plus && Number(plus[1]) <= 100) return { min: Number(plus[1]), max: null };
+  if (/\binterl[uú]d/i.test(text)) return { min: 55, max: 65 };
+  if (ENDGAME.test(text)) return { min: 65, max: null };
+  if (EARLY.test(text)) return { min: 1, max: null };
+  return { min: null, max: null };
+}
+
+/**
+ * A fase de um nível: a que começou mais perto, até ele. Antes da primeira, a primeira. Se nenhum título diz o nível,
+ * só dá para escolher quando há uma fase só.
+ */
+export function phaseFor<T extends PhaseEntry>(list: readonly T[], level: number): T | null {
+  if (list.length === 1) return list[0]!;
+  const known = list.filter((entry) => entry.min !== null);
+  if (known.length === 0) return null;
+  const started = known.filter((entry) => entry.min! <= level).sort((a, b) => b.min! - a.min!);
+  return started[0] ?? [...known].sort((a, b) => a.min! - b.min!)[0]!;
+}
+
+/** Uma chave curta das três fases de um nível: muda quando chega uma fase nova. */
+export function phaseKey(phases: BuildPhases, level: number): string {
+  return [phaseFor(phases.trees, level), phaseFor(phases.skills, level), phaseFor(phases.items, level)].map((entry) => entry?.title ?? "").join("|");
+}
+
+/** Os grupos de gemas de um conjunto, o principal primeiro. */
+function readSkills(set: Element | null | undefined, mainIndex: number): { skills: BuildSkill[]; main: string | null } {
+  const groups = Array.from(set?.querySelectorAll(":scope > Skill") ?? []);
+  const skills: BuildSkill[] = [];
+  let main: string | null = null;
+  groups.forEach((group, index) => {
+    if (attr(group, "enabled") === "false") return;
+    const gems = Array.from(group.querySelectorAll("Gem"))
+      .filter((gem) => attr(gem, "enabled") !== "false")
+      .map((gem) => ({ name: attr(gem, "nameSpec") || attr(gem, "skillId"), level: num(attr(gem, "level"), 1), quality: num(attr(gem, "quality")) }))
+      .filter((gem) => gem.name);
+    if (gems.length === 0) return;
+    const isMain = index + 1 === mainIndex;
+    if (isMain) main = gems[Math.max(0, num(attr(group, "mainActiveSkill"), 1) - 1)]?.name ?? gems[0]!.name;
+    skills.push({ label: attr(group, "label") || attr(group, "slot"), gems: gems.slice(0, MAX_GEMS), main: isMain });
+  });
+  skills.sort((a, b) => Number(b.main) - Number(a.main));
+  return { skills: skills.slice(0, MAX_SKILLS), main };
+}
+
+/** Os itens equipados de um conjunto (sem as armas de troca e os frascos). */
+function readItems(set: Element | null | undefined, byId: Map<string, string>): BuildItem[] {
+  const items: BuildItem[] = [];
+  for (const slot of Array.from(set?.querySelectorAll(":scope > Slot") ?? [])) {
+    const id = attr(slot, "itemId");
+    const name = attr(slot, "name");
+    if (!id || id === "0" || name.includes("Swap") || name.startsWith("Flask")) continue;
+    const item = readItem(byId.get(id) ?? "");
+    if (item) items.push({ slot: name, ...item });
+  }
+  return items;
+}
+
+const MAX_PHASES = 20;
+const titleOf = (element: Element, fallback: string) => (attr(element, "title").trim() || fallback).slice(0, 80);
+
+/** Todas as fases do código: cada árvore, cada conjunto de gemas e cada conjunto de itens, com a faixa de nível. */
+export function parsePhases(xml: string, parser: DOMParser = new DOMParser()): BuildPhases {
+  const doc = parser.parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror") || !doc.querySelector("Build")) throw new Error("not_pob");
+  const mainIndex = num(attr(doc.querySelector("Build"), "mainSocketGroup"), 1);
+
+  const trees = Array.from(doc.querySelectorAll("Tree > Spec"))
+    .slice(0, MAX_PHASES)
+    .map((spec, index) => {
+      const title = titleOf(spec, `#${index + 1}`);
+      return { title, ...levelRange(title), nodes: attr(spec, "nodes").split(",").filter(Boolean).length };
+    });
+
+  const skillsRoot = doc.querySelector("Skills");
+  const skillSets = Array.from(skillsRoot?.querySelectorAll(":scope > SkillSet") ?? []);
+  const skills = (skillSets.length ? skillSets : skillsRoot ? [skillsRoot] : []).slice(0, MAX_PHASES).map((set, index) => {
+    const title = set === skillsRoot ? "" : titleOf(set, `#${index + 1}`);
+    return { title, ...levelRange(title), ...readSkills(set, mainIndex) };
+  });
+
+  const itemsRoot = doc.querySelector("Items");
+  const byId = new Map(Array.from(itemsRoot?.querySelectorAll(":scope > Item") ?? []).map((item) => [attr(item, "id"), item.textContent ?? ""]));
+  const itemSets = Array.from(itemsRoot?.querySelectorAll(":scope > ItemSet") ?? []);
+  const items = (itemSets.length ? itemSets : itemsRoot ? [itemsRoot] : []).slice(0, MAX_PHASES).map((set, index) => {
+    const title = set === itemsRoot ? "" : titleOf(set, `#${index + 1}`);
+    return { title, ...levelRange(title), items: readItems(set, byId) };
+  });
+
+  return { trees, skills, items };
+}
+
 /** O identificador fixo das mensagens da build da party na sala de voz. */
 export const BUILD_APP_ID = "5f0e2b7a-3c41-4d8e-9a6b-2e7c1d4f8a90";
 

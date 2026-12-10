@@ -87,13 +87,15 @@ describe("log do jogo: leitura", () => {
     const first = await tail.tick();
     expect(first.state).toEqual({ kind: "reading", folder: "F:/jogo" });
     expect(first.areas).toEqual([]);
-    expect(reads).toEqual([]);
+    expect(first.history?.areas.map((item) => item.area)).toEqual(["g1_1", "g1_town"]);
 
     expect((await tail.tick()).areas).toEqual([]);
     const before = log.length;
     log += `${line("G1_2", 2)}\n${line("G1_3", 3)}\n`;
-    expect((await tail.tick()).areas.map((item) => item.area)).toEqual(["g1_2", "g1_3"]);
-    expect(reads).toEqual([before]);
+    const next = await tail.tick();
+    expect(next.areas.map((item) => item.area)).toEqual(["g1_2", "g1_3"]);
+    expect(next.history).toBeUndefined();
+    expect(reads).toEqual([0, before]);
   });
 
   it("a linha que o jogo ainda está escrevendo espera a próxima leitura", async () => {

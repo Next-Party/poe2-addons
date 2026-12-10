@@ -7,7 +7,8 @@ import { useMyBuild } from "./build-store";
 import { BuildTreeTools } from "./BuildTreeTools";
 import { BuildHeadline, BuildView } from "./BuildView";
 import { PARTY_STATE, type PartyState } from "./BuildWatch";
-import { type BuildSummary, decodePobCode, parsePob } from "./pob";
+import { PhaseSection } from "./PhaseSection";
+import { type BuildPhases, type BuildSummary, decodePobCode, parsePhases, parsePob } from "./pob";
 import { encodeTreeCode, readPobTree, type TreeFile } from "./tree-data";
 import { useTreeFile } from "./TreeView";
 
@@ -28,6 +29,7 @@ export function BuildInterface() {
   const party = useFromBackground<PartyState | null>(PARTY_STATE, null);
   const [code, setCode] = useState("");
   const [preview, setPreview] = useState<BuildSummary | null>(null);
+  const [previewPhases, setPreviewPhases] = useState<BuildPhases | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -54,8 +56,10 @@ export function BuildInterface() {
       const xml = await decodePobCode(code);
       const file = treeFile.data ?? (await treeFile.refetch()).data;
       setPreview(withTree(parsePob(xml), xml, file));
+      setPreviewPhases(parsePhases(xml));
     } catch {
       setPreview(null);
+      setPreviewPhases(null);
       setError(true);
     } finally {
       setBusy(false);
@@ -64,8 +68,9 @@ export function BuildInterface() {
 
   function use() {
     if (!preview) return;
-    save({ code: code.trim(), build: preview, at: new Date().toISOString() });
+    save({ code: code.trim(), build: preview, at: new Date().toISOString(), ...(previewPhases ? { phases: previewPhases } : {}) });
     setPreview(null);
+    setPreviewPhases(null);
     setCode("");
   }
 
@@ -130,6 +135,8 @@ export function BuildInterface() {
           ) : null}
           <p className="text-xs text-ink-500">{t("poe2.buildPrivacy")}</p>
         </section>
+
+        {mine?.phases ? <PhaseSection phases={mine.phases} /> : null}
 
         <section className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-ink-100">{t("poe2.buildParty")}</h2>

@@ -61,6 +61,41 @@ Glowing Life Flask
   </Items>
 </PathOfBuilding2>`;
 
+/** Uma build de exemplo com fases (como as dos guias): árvore, gemas e itens para a campanha e para os mapas. */
+export const SAMPLE_PHASED_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+  <Build level="70" className="Ranger" ascendClassName="Deadeye" mainSocketGroup="1"/>
+  <Tree activeSpec="1">
+    <Spec title="Level 1-25" nodes="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22"/>
+    <Spec title="Level 25-60" nodes="${Array.from({ length: 58 }, (_, index) => index + 1).join(",")}"/>
+    <Spec title="Endgame" nodes="${Array.from({ length: 98 }, (_, index) => index + 1).join(",")}"/>
+  </Tree>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1" title="Act 1-2">
+      <Skill enabled="true" label="Principal"><Gem nameSpec="Lightning Arrow" level="8"/><Gem nameSpec="Fork" level="1"/></Skill>
+      <Skill enabled="true" label="Movimento"><Gem nameSpec="Escape Shot" level="6"/></Skill>
+    </SkillSet>
+    <SkillSet id="2" title="Act 3+">
+      <Skill enabled="true" label="Principal"><Gem nameSpec="Lightning Arrow" level="14"/><Gem nameSpec="Fork" level="1"/><Gem nameSpec="Lightning Penetration" level="1"/></Skill>
+      <Skill enabled="true" label="Chefes"><Gem nameSpec="Lightning Rod" level="12"/></Skill>
+    </SkillSet>
+  </Skills>
+  <Items activeItemSet="1">
+    <Item id="1">
+Rarity: UNIQUE
+Quill Rain
+Crude Bow
+    </Item>
+    <Item id="2">
+Rarity: RARE
+Storm Whisper
+Dualstring Bow
+    </Item>
+    <ItemSet id="1" title="Leveling"><Slot name="Weapon 1" itemId="1"/></ItemSet>
+    <ItemSet id="2" title="Level 40+"><Slot name="Weapon 1" itemId="2"/></ItemSet>
+  </Items>
+</PathOfBuilding2>`;
+
 /** O código do PoB para o XML (o que o PoB copia em "Share"): zlib e base64 com "-" e "_". */
 export async function encodePobCode(xml: string): Promise<string> {
   const stream = new Response(xml).body!.pipeThrough(new CompressionStream("deflate"));

@@ -19,7 +19,7 @@ const STAT_NAMES: Record<(typeof SHOWN_STATS)[number], MessageKey> = {
   ChaosResist: "poe2.statChaos",
 };
 
-const RARITY_CLASS: Record<BuildItem["rarity"], string> = {
+export const RARITY_CLASS: Record<BuildItem["rarity"], string> = {
   NORMAL: "text-rarity-normal",
   MAGIC: "text-rarity-magic",
   RARE: "text-rarity-rare",

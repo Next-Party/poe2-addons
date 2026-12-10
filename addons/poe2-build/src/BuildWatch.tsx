@@ -1,10 +1,65 @@
 import { useCurrentUserId } from "@shared/host/account";
+import { desktopGameFiles } from "@shared/host/desktop";
+import { playNotificationSound } from "@shared/host/notify";
 import { type AddonMessageEvent, realtime, RealtimeEvent } from "@shared/host/realtime";
 import { userIdFromIdentity, useVoiceConnectionStore } from "@shared/host/voice";
 import { usePublish } from "@shared/lib/page-messages";
+import { createLogTail, type LevelUp } from "@shared/lib/poe2-log";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMyBuild } from "./build-store";
-import { BUILD_APP_ID, type BuildSummary, encodeParty, type PartyMessage, readParty } from "./pob";
+import { readLevel, useMyBuild, writeLevel, writeNotice } from "./build-store";
+import { BUILD_APP_ID, type BuildPhases, type BuildSummary, decodePobCode, encodeParty, type PartyMessage, parsePhases, phaseKey, readParty } from "./pob";
+
+/** De quanto em quanto tempo olha o log; um erro solto só tenta de novo, vários seguidos esperam mais. */
+const LOG_EVERY_MS = 1000;
+const LOG_RETRY_MS = 30_000;
+const LOG_FAILS_TO_RESET = 5;
+
+/**
+ * O nível do personagem pelo log. O que já estava no arquivo só vale se a pessoa não digitou um nível; o que o jogo
+ * escreve agora sempre vale e, se a fase da build mudou, avisa (o painel mostra e toca o som).
+ */
+function useLevelFromLog(phasesOf: () => BuildPhases | undefined) {
+  useEffect(() => {
+    const files = desktopGameFiles();
+    if (!files) return;
+    const tail = createLogTail(files);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let fails = 0;
+    const store = (up: LevelUp) => writeLevel({ level: up.level, character: up.character, className: up.className, from: "log", at: Date.now() });
+    const loop = async () => {
+      let wait = LOG_EVERY_MS;
+      try {
+        const tick = await tail.tick();
+        const old = tick.history?.levels.at(-1);
+        if (old && readLevel()?.from !== "manual") store(old);
+        for (const up of tick.levels) {
+          const before = readLevel()?.level;
+          store(up);
+          const phases = phasesOf();
+          if (phases && before !== undefined && phaseKey(phases, before) !== phaseKey(phases, up.level)) {
+            writeNotice({ key: phaseKey(phases, up.level), level: up.level, at: Date.now() });
+            playNotificationSound();
+          }
+        }
+        fails = 0;
+      } catch {
+        fails += 1;
+        if (fails >= LOG_FAILS_TO_RESET) {
+          tail.reset();
+          fails = 0;
+          wait = LOG_RETRY_MS;
+        }
+      }
+      if (!stopped) timer = setTimeout(() => void loop(), wait);
+    };
+    void loop();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [phasesOf]);
+}
 
 /** A party pronta, para o painel e a interface. */
 export const PARTY_STATE = "party";
@@ -31,7 +86,19 @@ const same = (a: string | undefined | null, b: string | undefined | null) => !!a
  */
 export function BuildWatch() {
   const me = useCurrentUserId();
-  const { mine } = useMyBuild();
+  const { mine, save } = useMyBuild();
+
+  // A build guardada antes das fases (0.1.0) ganha as fases uma vez, do código que ficou guardado.
+  useEffect(() => {
+    if (!mine || mine.phases) return;
+    void decodePobCode(mine.code)
+      .then((xml) => save({ ...mine, phases: parsePhases(xml) }))
+      .catch(() => undefined);
+  }, [mine, save]);
+  const phasesRef = useRef(mine?.phases);
+  phasesRef.current = mine?.phases;
+  const [phasesOf] = useState(() => () => phasesRef.current);
+  useLevelFromLog(phasesOf);
   const channelId = useVoiceConnectionStore((state) => state.target?.channelId ?? null);
   const participants = useVoiceConnectionStore((state) => state.session?.room.participants);
   const [builds, setBuilds] = useState<Record<string, BuildSummary | null>>({});
