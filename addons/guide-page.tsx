@@ -6,6 +6,7 @@
 import "@shared/styles.css";
 import { type DemoConfig } from "@shared/catalog/render";
 import { createDemoHost, type DemoHost, demoUrl, engineUrl } from "@shared/catalog/demo-host";
+import { shortcutFor } from "@shared/catalog/keys";
 import { SAMPLES } from "@shared/lib/poe2-samples";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -22,7 +23,7 @@ const SCREEN = { width: 1280, height: 720 };
 const parsedTheme = parseThemeCss(themeCss);
 const THEME = parsedTheme.ok ? parsedTheme.value : {};
 
-function Helpers({ config, demo }: { config: DemoConfig; demo: DemoHost | null }) {
+function Helpers({ config, demo, notice }: { config: DemoConfig; demo: DemoHost | null; notice: string | null }) {
   const [copied, setCopied] = useState(false);
   // O navegador pode negar a cópia: aí o código aparece num campo, para copiar à mão.
   const [manual, setManual] = useState<string | null>(null);
@@ -36,7 +37,7 @@ function Helpers({ config, demo }: { config: DemoConfig; demo: DemoHost | null }
       {readsItem ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm text-ink-300">
-            No jogo você passa o mouse no item, aperta <kbd className="font-mono text-ink-100">Ctrl+C</kbd> e depois <kbd className="font-mono text-ink-100">Ctrl+Alt+D</kbd>. Aqui, escolha um item de exemplo:
+            No jogo você passa o mouse no item, aperta <kbd className="font-mono text-ink-100">Ctrl+C</kbd> e depois <kbd className="font-mono text-ink-100">Ctrl+Alt+D</kbd>. Aqui também: copie o texto de um item e aperte <kbd className="font-mono text-ink-100">Ctrl+Alt+D</kbd> nesta página (o navegador pede para deixar ler a área de transferência). Ou escolha um item de exemplo:
           </p>
           <div className="flex flex-wrap gap-2">
             {SAMPLES.map((sample) => (
@@ -82,7 +83,7 @@ function Helpers({ config, demo }: { config: DemoConfig; demo: DemoHost | null }
       ) : null}
       {keys.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-ink-300">As teclas do jogo, como botões:</p>
+          <p className="text-sm text-ink-300">As teclas do jogo funcionam nesta página (com o foco fora do painel sobre o jogo), ou pelos botões:</p>
           <div className="flex flex-wrap gap-2">
             {keys.map((item) => (
               <button key={item.id} type="button" className={chip} disabled={!demo} onClick={() => demo?.press(item.id)}>
@@ -92,6 +93,11 @@ function Helpers({ config, demo }: { config: DemoConfig; demo: DemoHost | null }
             ))}
           </div>
         </div>
+      ) : null}
+      {notice ? (
+        <p role="status" className="text-sm text-warning-400">
+          {notice}
+        </p>
       ) : null}
     </div>
   );
@@ -103,6 +109,7 @@ function Demo({ config, manifest, manifestUrl, onRestart }: { config: DemoConfig
   const addonInterface = useRef<HTMLIFrameElement>(null);
   const [demo, setDemo] = useState<DemoHost | null>(null);
   const [mode, setMode] = useState({ editing: false, hidden: false });
+  const [notice, setNotice] = useState<string | null>(null);
   const current = useRef(mode);
   current.current = mode;
   const hasPanels = config.panels.length > 0;
@@ -125,14 +132,50 @@ function Demo({ config, manifest, manifestUrl, onRestart }: { config: DemoConfig
     if (addonInterface.current) pages.push({ frame: addonInterface.current, url: interfaceUrl, role: "interface" });
     const created = createDemoHost({ engine: engine.current, manifest, manifestUrl, theme: THEME, pages, onMode: setMode });
     setDemo(created);
-    // F8 e F9 nesta página, como no jogo.
-    const keys = (event: KeyboardEvent) => {
-      if (event.key === "F8") created.setMode({ editing: !current.current.editing });
-      if (event.key === "F9") created.setMode({ hidden: !current.current.hidden });
+    // As teclas, como no jogo: F8 e F9 do motor e os atalhos do manifesto. No app quem ouve é o NextParty, no Windows;
+    // aqui, esta página e as páginas do addon que são deste site (a janela do addon). O motor é de outro site: com o foco
+    // num painel sobre o jogo, a tecla fica com ele.
+    const readsClipboard = manifest.permissions.includes("clipboard.onShortcut");
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      if (event.key === "F8" || event.key === "F9") {
+        event.preventDefault();
+        if (event.key === "F8") created.setMode({ editing: !current.current.editing });
+        else created.setMode({ hidden: !current.current.hidden });
+        return;
+      }
+      const id = shortcutFor(event, manifest.shortcuts ?? []);
+      if (!id) return;
+      event.preventDefault();
+      created.press(id);
+      if (!readsClipboard) return;
+      // O "texto copiado no jogo": o que a pessoa copiou de verdade, lido pela página em que a tecla foi apertada.
+      const clipboard = ((event.view as Window | null) ?? window).navigator.clipboard;
+      clipboard.readText().then(
+        (text) => {
+          if (text.trim()) {
+            setNotice(null);
+            created.paste(text);
+          } else setNotice("A área de transferência está vazia: copie o texto de um item ou use um dos exemplos.");
+        },
+        () => setNotice("O navegador não deixou ler a área de transferência. Permita a leitura para este site, ou use um dos itens de exemplo."),
+      );
     };
-    window.addEventListener("keydown", keys);
+    window.addEventListener("keydown", onKey);
+    const frames = [addonInterface.current, background.current].filter((frame): frame is HTMLIFrameElement => frame !== null);
+    const listenIn = (frame: HTMLIFrameElement) => () => frame.contentWindow?.addEventListener("keydown", onKey);
+    const onLoads = frames.map((frame) => {
+      const attach = listenIn(frame);
+      frame.addEventListener("load", attach);
+      attach();
+      return () => {
+        frame.removeEventListener("load", attach);
+        frame.contentWindow?.removeEventListener("keydown", onKey);
+      };
+    });
     return () => {
-      window.removeEventListener("keydown", keys);
+      window.removeEventListener("keydown", onKey);
+      for (const stop of onLoads) stop();
       created.destroy();
     };
     // O host nasce uma vez por montagem; "Recomeçar" remonta tudo.
@@ -143,7 +186,7 @@ function Demo({ config, manifest, manifestUrl, onRestart }: { config: DemoConfig
 
   return (
     <div className="flex flex-col gap-4">
-      <Helpers config={config} demo={demo} />
+      <Helpers config={config} demo={demo} notice={notice} />
       {hasPanels ? (
         <section aria-label="Sobre o jogo" className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -180,7 +223,7 @@ function Demo({ config, manifest, manifestUrl, onRestart }: { config: DemoConfig
         <h3 className="font-semibold text-ink-100">A janela do addon no NextParty</h3>
         <p className="text-xs text-ink-500">Com as opções, as listas e o histórico.{hasPanels ? "" : " Este addon não tem painel sobre o jogo."}</p>
         <div className="border border-line-strong bg-base-950">
-          <iframe ref={addonInterface} src={interfaceUrl} title="Interface do addon" className="block h-[40rem] w-full" />
+          <iframe ref={addonInterface} src={interfaceUrl} title="Interface do addon" allow="clipboard-read; clipboard-write" className="block h-[40rem] w-full" />
         </div>
         {hasPanels ? null : (
           <button type="button" className="self-start text-xs text-ink-500 hover:text-ink-300" onClick={onRestart}>
