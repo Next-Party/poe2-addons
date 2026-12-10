@@ -9,6 +9,8 @@
     }
   ],
   "folders": [
+    "%PROGRAMFILES(X86)%/Grinding Gear Games/Path of Exile 2 - poe2_production",
+    "%PROGRAMFILES%/Grinding Gear Games/Path of Exile 2 - poe2_production",
     "%PROGRAMFILES(X86)%/Grinding Gear Games/Path of Exile 2",
     "%PROGRAMFILES%/Grinding Gear Games/Path of Exile 2",
     "%PROGRAMFILES(X86)%/Steam/steamapps/common/Path of Exile 2",

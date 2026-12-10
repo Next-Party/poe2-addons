@@ -11,9 +11,13 @@ import { createLogTail, enterArea } from "./game-log";
 /** O atalho de editar foi apertado: o painel abre a edição (ou fecha, se já estava aberta). */
 export const CAMPAIGN_EDIT = "campaign.edit";
 
-/** De quanto em quanto tempo olha se o log cresceu; com erro (host antigo, pasta sumiu), espera mais. */
-const LOG_EVERY_MS = 1500;
+/**
+ * De quanto em quanto tempo olha se o log cresceu. Um erro solto (o antivírus segurando o arquivo um instante) só faz
+ * tentar de novo, sem perder a posição; vários seguidos (host antigo, pasta sumiu) esquecem a pasta e esperam mais.
+ */
+const LOG_EVERY_MS = 1000;
 const LOG_RETRY_MS = 30_000;
+const LOG_FAILS_TO_RESET = 5;
 
 /**
  * A página de fundo da campanha: ouve os atalhos de avançar, voltar e editar e acompanha o log do jogo (Client.txt).
@@ -33,6 +37,7 @@ export function CampaignWatch() {
     const tail = createLogTail(files);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
+    let fails = 0;
     const loop = async () => {
       let wait = LOG_EVERY_MS;
       try {
@@ -42,9 +47,14 @@ export function CampaignWatch() {
           const { areas } = await tail.tick();
           for (const { area } of areas) updateActiveProgress((progress) => enterArea(latest.current, progress, area, Date.now()));
         }
+        fails = 0;
       } catch {
-        tail.reset();
-        wait = LOG_RETRY_MS;
+        fails += 1;
+        if (fails >= LOG_FAILS_TO_RESET) {
+          tail.reset();
+          fails = 0;
+          wait = LOG_RETRY_MS;
+        }
       }
       if (!stopped) timer = setTimeout(() => void loop(), wait);
     };

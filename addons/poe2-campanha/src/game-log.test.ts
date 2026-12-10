@@ -1,7 +1,7 @@
 import type { DesktopGameFiles } from "@shared/host";
 import { describe, expect, it } from "vitest";
 import { newProgress, stepsOf, type Progress } from "./campaign";
-import { BACKSCAN_BYTES, createLogTail, enterArea, locateLog, parseAreas, stepForArea } from "./game-log";
+import { createLogTail, enterArea, locateLog, parseAreas, stepForArea } from "./game-log";
 
 const zone = (id: string, name: string, level: number, town = false) => ({ id, name, level, town, waypoint: true, bosses: 0, connections: [] });
 const steps = stepsOf({
@@ -79,21 +79,33 @@ describe("log do jogo: leitura", () => {
     expect((await locateLog(fakeFiles([]).files)).state).toEqual({ kind: "noFolder" });
   });
 
-  it("começa pela última área do fim do arquivo e depois lê só o que cresceu", async () => {
-    let log = `${"x".repeat(BACKSCAN_BYTES)}\n${line("G1_1")}\n${line("G1_town")}\n`;
+  it("o que já estava no log é histórico; depois lê só o que cresceu", async () => {
+    let log = `${line("G1_1")}\n${line("G1_town")}\n`;
     const { files, reads } = fakeFiles([{ id: "a", path: "F:/jogo", log: () => log }]);
     const tail = createLogTail(files);
 
     const first = await tail.tick();
     expect(first.state).toEqual({ kind: "reading", folder: "F:/jogo" });
-    expect(first.areas).toEqual([{ area: "g1_town", level: 1 }]);
-    expect(reads[0]).toBeGreaterThan(0);
+    expect(first.areas).toEqual([]);
+    expect(reads).toEqual([]);
 
     expect((await tail.tick()).areas).toEqual([]);
     const before = log.length;
     log += `${line("G1_2", 2)}\n${line("G1_3", 3)}\n`;
     expect((await tail.tick()).areas.map((item) => item.area)).toEqual(["g1_2", "g1_3"]);
-    expect(reads[reads.length - 1]).toBe(before);
+    expect(reads).toEqual([before]);
+  });
+
+  it("a linha que o jogo ainda está escrevendo espera a próxima leitura", async () => {
+    let log = "";
+    const { files } = fakeFiles([{ id: "a", path: "F:/jogo", log: () => log }]);
+    const tail = createLogTail(files);
+    await tail.tick();
+    const whole = `${line("G1_2", 2)}\n`;
+    log += whole.slice(0, 40);
+    expect((await tail.tick()).areas).toEqual([]);
+    log += whole.slice(40);
+    expect((await tail.tick()).areas).toEqual([{ area: "g1_2", level: 2 }]);
   });
 
   it("se o log encolher (o jogo recomeçou), lê de novo pelo fim", async () => {

@@ -9,8 +9,6 @@ import { currentStep, type Progress, type Step } from "./campaign";
 
 export const LOG_FOLDER = "logs";
 export const LOG_NAME = "Client.txt";
-/** Ao começar, o fim do log basta para achar a última área (o arquivo passa de centenas de MB). */
-export const BACKSCAN_BYTES = 512 * 1024;
 /** O host lê até 4 MB por vez; acima disso, pula para o fim. */
 const MAX_CHUNK = 4 * 1024 * 1024 - 1024;
 
@@ -61,11 +59,6 @@ export type LogState =
   | { kind: "noLog"; folder: string }
   | { kind: "reading"; folder: string };
 
-/**
- * Acompanha o log: a cada `tick`, lê só o que cresceu desde a última vez e devolve as áreas novas. Na primeira leitura,
- * só o fim do arquivo, e dele só a última área (para pôr a campanha em dia). Se o arquivo encolher (o jogo recomeçou o
- * log) ou crescer demais de uma vez, volta a ler pelo fim.
- */
 const isLog = (name: string) => name.toLowerCase() === LOG_NAME.toLowerCase();
 
 /**
@@ -81,9 +74,18 @@ export async function locateLog(files: DesktopGameFiles, choose = false): Promis
   return { state: roots.length ? { kind: "noLog", folder: roots[0]!.path } : { kind: "noFolder" }, root: null };
 }
 
+/**
+ * Acompanha o log: a cada `tick`, lê só o que cresceu desde a última vez e devolve as áreas novas, na ordem.
+ *
+ * - O que já estava no arquivo ao começar é histórico e não conta: pode ser de outro personagem ou de outra campanha, e
+ *   avançar por ele levaria a campanha para o lugar errado. Só conta o que o jogo escrever daqui em diante.
+ * - O jogo pode estar no meio de uma linha quando lemos: o pedaço sem o fim de linha espera a próxima leitura.
+ * - Se o arquivo encolher (o jogo recomeçou o log) ou crescer demais de uma vez, recomeça pelo fim.
+ */
 export function createLogTail(files: DesktopGameFiles) {
   let root: { id: string; path: string } | null = null;
   let size: number | null = null;
+  let partial = "";
 
   return {
     async tick(): Promise<{ state: LogState; areas: AreaEntered[] }> {
@@ -99,20 +101,29 @@ export function createLogTail(files: DesktopGameFiles) {
         size = null;
         return { state: { kind: "noLog", folder }, areas: [] };
       }
-      if (size !== null && entry.size === size) return { state: { kind: "reading", folder }, areas: [] };
-      const fresh = size === null || entry.size < size || entry.size - size > MAX_CHUNK;
-      const from = fresh ? Math.max(0, entry.size - BACKSCAN_BYTES) : size!;
-      const read = await files.read(LOG_FOLDER, root.id, entry.name, from);
+      const reading = { kind: "reading", folder } as const;
+      // Encolheu: o jogo recomeçou o log, e o que está nele já é desta sessão.
+      if (size !== null && entry.size < size) {
+        size = 0;
+        partial = "";
+      }
+      if (size === null || entry.size - size > MAX_CHUNK) {
+        size = entry.size;
+        partial = "";
+        return { state: reading, areas: [] };
+      }
+      if (entry.size === size) return { state: reading, areas: [] };
+      const read = await files.read(LOG_FOLDER, root.id, entry.name, size);
       size = read.size;
-      // Começando no meio do arquivo, a primeira linha vem cortada: fica de fora.
-      const text = fresh && from > 0 ? read.text.slice(read.text.indexOf("\n") + 1) : read.text;
-      const areas = parseAreas(text);
-      return { state: { kind: "reading", folder }, areas: fresh ? areas.slice(-1) : areas };
+      const lines = (partial + read.text).split(/\r?\n/);
+      partial = lines.pop() ?? "";
+      return { state: reading, areas: parseAreas(lines.join("\n")) };
     },
     /** Esquece a pasta e a posição: a próxima leitura procura de novo (depois de a pessoa escolher outra pasta). */
     reset() {
       root = null;
       size = null;
+      partial = "";
     },
   };
 }
