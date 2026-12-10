@@ -117,7 +117,12 @@ async function exportFromGame(path: string): Promise<string> {
   };
   const ggpk = statSync(path).isFile() ? await ggpkSource(path) : null;
   const source = ggpk ?? steamSource(path);
-  const outDir = mkdtempSync(join(tmpdir(), "poe2-names-"));
+  // O pathofexile-dat cria as pastas em `outDir`, mas grava os arquivos em `<pasta atual>/tables`: a exportação roda
+  // de dentro de uma pasta temporária, com `outDir` = `<ela>/tables`, e volta à pasta de antes no fim.
+  const workDir = mkdtempSync(join(tmpdir(), "poe2-names-"));
+  const outDir = join(workDir, "tables");
+  const before = process.cwd();
+  process.chdir(workDir);
   try {
     const loader = await loaders.FileLoader.create(new loaders.CachingBundleLoader(source));
     await exportTables(
@@ -140,6 +145,7 @@ async function exportFromGame(path: string): Promise<string> {
       loader,
     );
   } finally {
+    process.chdir(before);
     await ggpk?.close();
   }
   return outDir;
@@ -171,7 +177,7 @@ const instillTables = (() => {
     bases: { en: bases[0]!, "pt-BR": bases[1]!, es: bases[2]! },
   } satisfies InstillTables;
 })();
-if (!fromTables) rmSync(tablesDir, { recursive: true, force: true });
+if (!fromTables) rmSync(join(tablesDir, ".."), { recursive: true, force: true });
 
 if (instillTables) {
   const recipes = buildInstill(instillTables);
