@@ -5,7 +5,8 @@
     cidade, o waypoint, os chefes, as ligações e, da rota, o que é opcional, as recompensas, os chefes e uma dica.
 
   A fonte é o RePoE (github.com/repoe-fork/repoe-fork), projeto da comunidade que publica os dados do PoE2 em JSON.
-  Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes e dados são da Grinding Gear Games.
+  Nada aqui lê arquivo do jogo: só baixa esses JSON públicos. Os nomes em português e espanhol vêm de
+  scripts/game-names.json, gerado à parte por scripts/poe2-names.ts. Os nomes e dados são da Grinding Gear Games.
 */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -125,6 +126,29 @@ function ordered(list: WorldArea[], entries: RouteEntry[], label: string): { are
   return [...inRoute, ...rest.map((area) => ({ area }))];
 }
 
+/**
+ * Os nomes oficiais em português e espanhol (scripts/game-names.json, tirado do cliente do jogo por
+ * scripts/poe2-names.ts). O RePoE só tem inglês. Área ou chefe sem tradução fica com o nome em inglês.
+ */
+type Translated = Record<string, { "pt-BR": string; es: string }>;
+const gameNames = JSON.parse(readFileSync(join(import.meta.dirname, "game-names.json"), "utf8")) as { areas: Translated; bosses: Translated };
+const LOCALES = ["pt-BR", "es"] as const;
+function translations(area: WorldArea, bosses: string[] | undefined) {
+  const result: Partial<Record<(typeof LOCALES)[number], { name?: string; bossNames?: string[] }>> = {};
+  for (const locale of LOCALES) {
+    const name = gameNames.areas[area.id]?.[locale];
+    const bossNames = bosses?.map((boss) => gameNames.bosses[boss]?.[locale] ?? boss);
+    const entry = {
+      ...(name && name !== area.name.trim() ? { name } : {}),
+      ...(bossNames && bossNames.some((boss, i) => boss !== bosses![i]) ? { bossNames } : {}),
+    };
+    if (Object.keys(entry).length) result[locale] = entry;
+  }
+  return Object.keys(result).length ? { i18n: result } : {};
+}
+const untranslated = Object.values(areas).filter((area) => /^[GP]\d+_/.test(area.id) && playable(area) && !gameNames.areas[area.id]);
+if (untranslated.length) console.warn(`Áreas sem nome traduzido (rode npm run names): ${untranslated.map((area) => area.id).join(", ")}`);
+
 const zone = ({ area, entry }: { area: WorldArea; entry?: RouteEntry }) => ({
   id: area.id,
   name: area.name.trim(),
@@ -137,6 +161,7 @@ const zone = ({ area, entry }: { area: WorldArea; entry?: RouteEntry }) => ({
   ...(entry?.rewards?.length ? { rewards: entry.rewards } : {}),
   ...(entry?.bosses?.length ? { bossNames: entry.bosses } : {}),
   ...(entry?.tip ? { tip: entry.tip } : {}),
+  ...translations(area, entry?.bosses),
 });
 
 const storyActs = [...new Set(campaign.map((area) => area.act))].sort((a, b) => a - b);

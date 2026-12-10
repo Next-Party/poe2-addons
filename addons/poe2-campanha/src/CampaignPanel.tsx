@@ -1,6 +1,6 @@
 import { PanelBody } from "@shared/components/PanelBody";
 import { desktopOverlayInteract } from "@shared/host/desktop";
-import { useT } from "@shared/i18n";
+import { useLocale, useT } from "@shared/i18n";
 import { closeOnLeave } from "@shared/lib/close-on-leave";
 import { isPreview, usePanelClose, usePanelOption } from "@shared/lib/panel";
 import { useMessages } from "@shared/lib/page-messages";
@@ -23,9 +23,10 @@ const RECENT = 4;
  */
 export function CampaignPanel() {
   const t = useT();
+  const locale = useLocale();
   const preview = useMemo(isPreview, []);
   const { data } = useZones();
-  const steps = useMemo(() => (data ? stepsOf(data) : []), [data]);
+  const steps = useMemo(() => (data ? stepsOf(data, locale) : []), [data, locale]);
   const { active, update } = useCharacters();
   const progress = active.progress;
   const [skipOptional] = useSkipOptional();

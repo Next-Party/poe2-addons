@@ -168,6 +168,35 @@ describe("campanha: áreas e notas", () => {
     expect(searchSteps(steps, "  ")).toEqual([]);
   });
 
+  it("usa o nome oficial no idioma da pessoa e acha a área pelo nome em inglês também", () => {
+    const translated = {
+      ...file,
+      acts: [
+        {
+          act: 1,
+          zones: [
+            {
+              ...zone("G1_1", "The Riverbank", 1),
+              bossNames: ["The Bloated Miller"],
+              i18n: { "pt-BR": { name: "Margem do Rio", bossNames: ["O Moleiro Inchado"] }, es: { name: "La orilla del río" } },
+            },
+            zone("G1_2", "Clearfell", 2),
+          ],
+        },
+      ],
+    };
+    const pt = stepsOf(translated, "pt-BR");
+    expect(pt.map((step) => [step.name, step.nameEn, step.bossNames])).toEqual([
+      ["Margem do Rio", "The Riverbank", ["O Moleiro Inchado"]],
+      ["Clearfell", "Clearfell", undefined],
+    ]);
+    // Sem chefes traduzidos no espanhol, fica o nome em inglês; em inglês, nada muda.
+    expect(stepsOf(translated, "es")[0]).toMatchObject({ name: "La orilla del río", bossNames: ["The Bloated Miller"] });
+    expect(stepsOf(translated, "en")[0]).toMatchObject({ name: "The Riverbank", bossNames: ["The Bloated Miller"] });
+    expect(searchSteps(pt, "margem").map((step) => step.id)).toEqual(["G1_1"]);
+    expect(searchSteps(pt, "riverbank").map((step) => step.id)).toEqual(["G1_1"]);
+  });
+
   it("guarda a nota curta e apaga a vazia", () => {
     const notes = setNote({}, "G1_1", "pegar a gema");
     expect(notes).toEqual({ G1_1: "pegar a gema" });

@@ -9,6 +9,8 @@ import type { Zone, ZonesFile } from "@shared/lib/poe2-data";
  */
 
 export interface Step extends Zone {
+  /** O nome em inglês, que muita gente conhece dos guias: a busca acha a área por ele também. */
+  nameEn: string;
   act: number;
   /** O número do interlúdio, quando o "ato" é um deles. */
   interlude?: number;
@@ -27,10 +29,22 @@ export interface Progress {
 
 export const newProgress = (): Progress => ({ step: null, done: {}, started: null });
 
-export function stepsOf(file: ZonesFile): Step[] {
+/** Os passos com o nome da área e dos chefes no idioma da pessoa (o oficial do jogo); sem tradução, o inglês. */
+export function stepsOf(file: ZonesFile, locale: string = "en"): Step[] {
   const steps: Step[] = [];
   for (const { act, interlude, zones } of file.acts) {
-    for (const zone of zones) steps.push({ ...zone, act, ...(interlude ? { interlude } : {}), index: steps.length });
+    for (const zone of zones) {
+      const local = locale === "pt-BR" || locale === "es" ? zone.i18n?.[locale] : undefined;
+      steps.push({
+        ...zone,
+        name: local?.name ?? zone.name,
+        ...(zone.bossNames ? { bossNames: local?.bossNames ?? zone.bossNames } : {}),
+        nameEn: zone.name,
+        act,
+        ...(interlude ? { interlude } : {}),
+        index: steps.length,
+      });
+    }
   }
   return steps;
 }
@@ -161,7 +175,7 @@ const plain = (text: string) => text.normalize("NFKD").replace(/[̀-ͯ]/g, "").t
 export function searchSteps(steps: readonly Step[], query: string): Step[] {
   const words = plain(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  return steps.filter((step) => words.every((word) => plain(step.name).includes(word))).slice(0, 8);
+  return steps.filter((step) => words.every((word) => plain(step.name).includes(word)) || words.every((word) => plain(step.nameEn).includes(word))).slice(0, 8);
 }
 
 /** Notas da pessoa por área: só texto curto. */
