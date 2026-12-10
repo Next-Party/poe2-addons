@@ -55,3 +55,14 @@ export const LockIcon = stroke(
 
 /** Duas setas em volta: sincronizar. */
 export const SyncIcon = stroke(<path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3M4.5 12a7.5 7.5 0 0 1 12.8-5.3M17.3 3.5v3.2h-3.2M6.7 20.5v-3.2h3.2" />);
+
+/** Uma bandeirinha: marcar como perigoso. */
+export const FlagIcon = stroke(<path d="M5 21V4M5 4h11l-2 4 2 4H5" />);
+
+/** Um círculo cortado: não pode ter. */
+export const BanIcon = stroke(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m6 6 12 12" />
+  </>,
+);

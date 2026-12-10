@@ -1,6 +1,6 @@
 import { useT } from "@shared/i18n";
 import { Button } from "@shared/ui/Button";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { PLANNER_FOLDER, PLANNER_SITE, plannerFileName, toPlannerBuild } from "./build-planner";
 import { decodePobCode } from "./pob";
 import { treeUrl } from "./tree-data";
@@ -10,7 +10,7 @@ import { TreeView, useTreeFile } from "./TreeView";
  * O que dá para fazer com a árvore de uma build: abrir no site oficial, ver aqui e, na build da própria pessoa (com o
  * código do PoB), baixar o arquivo do planejador de build do jogo.
  */
-export function BuildTreeTools({ tree, pobCode }: { tree?: string; pobCode?: string }) {
+export function BuildTreeTools({ tree, pobCode, actions }: { tree?: string; pobCode?: string; actions?: ReactNode }) {
   const t = useT();
   const file = useTreeFile();
   const [show, setShow] = useState(false);
@@ -38,7 +38,7 @@ export function BuildTreeTools({ tree, pobCode }: { tree?: string; pobCode?: str
     }
   }
 
-  if (!tree && !pobCode) return null;
+  if (!tree && !pobCode && !actions) return null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -48,7 +48,12 @@ export function BuildTreeTools({ tree, pobCode }: { tree?: string; pobCode?: str
             <Button size="sm" variant="outline" aria-expanded={show} onClick={() => setShow(!show)}>
               {t(show ? "poe2tools.treeHide" : "poe2tools.treeShow")}
             </Button>
-            <a href={treeUrl(tree)} target="_blank" rel="noreferrer" className="rounded-md px-2 py-1 text-xs font-semibold text-accent-300 ring-1 ring-line hover:text-accent-200">
+            <a
+              href={treeUrl(tree)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 items-center rounded-[10px] px-3 text-xs font-semibold text-ink-200 ring-1 ring-line-strong ring-inset hover:bg-base-800 hover:text-ink-100"
+            >
               {t("poe2tools.treeOpenSite")}
             </a>
           </>
@@ -58,6 +63,8 @@ export function BuildTreeTools({ tree, pobCode }: { tree?: string; pobCode?: str
             {t("poe2tools.plannerDownload")}
           </Button>
         ) : null}
+        {/* As ações da build (copiar, tirar) na mesma fileira, e não numa segunda linha de botões. */}
+        {actions}
       </div>
       {show && tree ? <TreeView code={tree} /> : null}
       {plannerError ? <p className="text-sm text-danger-400">{t("poe2tools.plannerFailed")}</p> : null}

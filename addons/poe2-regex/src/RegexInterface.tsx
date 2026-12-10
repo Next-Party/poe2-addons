@@ -2,6 +2,7 @@ import { AddonShortcutRows } from "@shared/components/AddonShortcutRows";
 import { GggNotice } from "@shared/components/Poe2Bits";
 import { type MessageKey, useT } from "@shared/i18n";
 import { Button } from "@shared/ui/Button";
+import { BanIcon } from "@shared/ui/icons";
 import { Spinner } from "@shared/ui/Spinner";
 import clsx from "clsx";
 import { type ReactNode, useMemo, useState } from "react";
@@ -329,10 +330,11 @@ function PresetRow({
           type="button"
           aria-pressed={excluded}
           aria-label={t("regex.excludeLabel", { sample: preset.sample })}
+          title={t("regex.excludeLabel", { sample: preset.sample })}
           onClick={onExcluded}
-          className="rounded-md px-2 py-0.5 text-xs text-ink-400 hover:bg-base-700 aria-pressed:bg-danger-500 aria-pressed:text-ink-100"
+          className="grid size-7 shrink-0 place-items-center rounded-md text-ink-600 hover:bg-base-700 hover:text-ink-300 aria-pressed:text-danger-400"
         >
-          {t("regex.exclude")}
+          <BanIcon size={15} />
         </button>
       ) : null}
     </div>

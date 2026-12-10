@@ -4,7 +4,7 @@ Achar o item certo no baú ou no vendedor sem escrever regex à mão. Você marc
 
 ## Como usar
 
-1. Na interface do addon, marque os termos e o mínimo de cada um. **Precisa de todos** ou **Basta um** muda como eles se juntam; **Sem** tira o que você não quer.
+1. Na interface do addon, marque os termos e o mínimo de cada um. **Precisa de todos** ou **Basta um** muda como eles se juntam; o círculo cortado ao lado de um termo diz que o item não pode ter aquilo.
 2. Dê um nome e guarde o regex.
 3. No jogo, abra o baú ou o vendedor e aperte **Alt+F5**: o painel **Regex** aparece com os seus guardados. Clique num deles para copiar.
 4. Clique na busca do jogo (Ctrl+F) e cole com **Ctrl+V**.

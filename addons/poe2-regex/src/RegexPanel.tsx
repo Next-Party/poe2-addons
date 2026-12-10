@@ -44,8 +44,8 @@ export function RegexPanel() {
 
   return (
     <PanelBody label={t("regex.title")} className="gap-2">
-      <p className="text-ink-400">{t(copied ? "regex.panelCopied" : "regex.panelHint")}</p>
-      {list.length === 0 ? <p className="text-ink-400">{t("regex.panelEmpty")}</p> : null}
+      {/* Vazio, só o que fazer para ter regex aqui; com a lista, a dica de copiar (ou o aviso de copiado). */}
+      <p className={list.length === 0 ? "text-ink-400" : copied ? "text-success-400" : "text-[11px] text-ink-500"}>{t(list.length === 0 ? "regex.panelEmpty" : copied ? "regex.panelCopied" : "regex.panelHint")}</p>
       <ul className="flex flex-col gap-1">
         {list.map((item) => (
           <li key={item.id}>

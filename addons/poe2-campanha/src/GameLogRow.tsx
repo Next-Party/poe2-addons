@@ -53,10 +53,11 @@ export function GameLogRow() {
   const canChoose = shown.kind === "noFolder" || shown.kind === "noLog" || shown.kind === "reading";
 
   return (
-    <div className="flex flex-col gap-2">
+    // O estado do log fica dentro do mesmo cartão da opção, e não solto entre as opções.
+    <div className="flex flex-col rounded-[10px] bg-base-850">
       <ToggleRow label={t("poe2.campLogToggle")} description={t("poe2.campLogHint")} checked={on} onChange={setOn} />
-      {on ? (
-        <div className="flex flex-wrap items-center gap-2 pl-1">
+      {on && (status || canChoose) ? (
+        <div className="-mt-1 flex flex-wrap items-center gap-2 px-4 pb-3">
           {status ? (
             <p role="status" className={`text-xs ${status.tone}`}>
               {status.text}
