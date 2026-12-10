@@ -1,0 +1,652 @@
+{
+ "about": "Gerado por scripts/poe2-names.ts a partir do cliente do jogo: a tradução oficial da Grinding Gear Games. Não edite à mão.",
+ "extracted": "2026-12-10",
+ "areas": {
+  "G1_1": {
+   "pt-BR": "Margem do Rio",
+   "es": "La orilla del río"
+  },
+  "G1_10": {
+   "pt-BR": "Raiz Oca",
+   "es": "Gruta enraizada"
+  },
+  "G1_11": {
+   "pt-BR": "Campos de Caça",
+   "es": "Terrenos de caza"
+  },
+  "G1_12": {
+   "pt-BR": "Freythorn",
+   "es": "Villafrey"
+  },
+  "G1_13_1": {
+   "pt-BR": "Glebas de Ogham",
+   "es": "Tierras de cultivo de Ogham"
+  },
+  "G1_13_2": {
+   "pt-BR": "Vilarejo de Ogham",
+   "es": "Pueblo de Ogham"
+  },
+  "G1_14": {
+   "pt-BR": "As Muralhas da Mansão",
+   "es": "Las murallas de la mansión"
+  },
+  "G1_15": {
+   "pt-BR": "Mansão de Ogham",
+   "es": "Mansión de Ogham"
+  },
+  "G1_2": {
+   "pt-BR": "Clearfell",
+   "es": "Sierraclara"
+  },
+  "G1_3": {
+   "pt-BR": "Buraco de Lama",
+   "es": "Lodazal"
+  },
+  "G1_4": {
+   "pt-BR": "Grelwood",
+   "es": "El bosque singular"
+  },
+  "G1_5": {
+   "pt-BR": "O Vale Vermelho",
+   "es": "El valle rojo"
+  },
+  "G1_6": {
+   "pt-BR": "O Emaranhado Cruel",
+   "es": "El enredo sombrío"
+  },
+  "G1_7": {
+   "pt-BR": "O Cemitério dos Eternos",
+   "es": "Cementerio de los eternos"
+  },
+  "G1_8": {
+   "pt-BR": "Mausoléu do Pretor",
+   "es": "Mausoleo del pretor"
+  },
+  "G1_9": {
+   "pt-BR": "A Tumba da Consorte",
+   "es": "Tumba de la consorte"
+  },
+  "G1_town": {
+   "pt-BR": "Acampamento Clearfell",
+   "es": "Campamento de Sierraclara"
+  },
+  "G1_WorldMap": {
+   "pt-BR": "Ato 1",
+   "es": "Acto 1"
+  },
+  "G2_1": {
+   "pt-BR": "Arredores de Vastiri",
+   "es": "Alrededores del Vastiri"
+  },
+  "G2_10_1": {
+   "pt-BR": "Pedreira Mawdun",
+   "es": "Cantera Mawdun"
+  },
+  "G2_10_2": {
+   "pt-BR": "Mina Mawdun",
+   "es": "Mina Mawdun"
+  },
+  "G2_11": {
+   "pt-BR": "O Despertar do Couraçado",
+   "es": "La huella del acorazado"
+  },
+  "G2_12": {
+   "pt-BR": "Couraçado",
+   "es": "El Acorazado"
+  },
+  "G2_13": {
+   "pt-BR": "Provação das Sekhemas",
+   "es": "Prueba de las sekhemas"
+  },
+  "G2_2": {
+   "pt-BR": "Estreito da Traidora",
+   "es": "El pasaje de la traidora"
+  },
+  "G2_3": {
+   "pt-BR": "Os Portões Halani",
+   "es": "Las puertas de Halani"
+  },
+  "G2_3a": {
+   "pt-BR": "Os Portões Halani",
+   "es": "Las puertas de Halani"
+  },
+  "G2_3s": {
+   "pt-BR": "Os Portões Halani",
+   "es": "Las puertas de Halani"
+  },
+  "G2_4_1": {
+   "pt-BR": "Keth",
+   "es": "Keth"
+  },
+  "G2_4_2": {
+   "pt-BR": "A Cidade Perdida",
+   "es": "La ciudad perdida"
+  },
+  "G2_4_3": {
+   "pt-BR": "Santuários Enterrados",
+   "es": "Santuarios enterrados"
+  },
+  "G2_5_1": {
+   "pt-BR": "Sertão dos Mastodontes",
+   "es": "Páramo de los mastodontes"
+  },
+  "G2_5_2": {
+   "pt-BR": "Os Fossos de Ossos",
+   "es": "La llanura de huesos"
+  },
+  "G2_6": {
+   "pt-BR": "Vale dos Titãs",
+   "es": "Valle de los titanes"
+  },
+  "G2_7": {
+   "pt-BR": "A Gruta do Titã",
+   "es": "La gruta del titán"
+  },
+  "G2_8": {
+   "pt-BR": "Deshar",
+   "es": "Deshar"
+  },
+  "G2_8a": {
+   "pt-BR": "Deshar",
+   "es": "Deshar"
+  },
+  "G2_9_1": {
+   "pt-BR": "Caminho do Luto",
+   "es": "Camino del luto"
+  },
+  "G2_9_2": {
+   "pt-BR": "As Torres de Deshar",
+   "es": "Las torres de Deshar"
+  },
+  "G2_town": {
+   "pt-BR": "A Caravana Ardura",
+   "es": "La caravana de los ardura"
+  },
+  "G2_WorldMap": {
+   "pt-BR": "Ato 2",
+   "es": "Acto 2"
+  },
+  "G3_1": {
+   "pt-BR": "Pântano das Areias",
+   "es": "Ciénaga de arena"
+  },
+  "G3_10": {
+   "pt-BR": "A Provação do Caos",
+   "es": "La Prueba de Caos"
+  },
+  "G3_10_Airlock": {
+   "pt-BR": "O Templo do Caos",
+   "es": "El templo de Caos"
+  },
+  "G3_11": {
+   "pt-BR": "Ápice da Imundície",
+   "es": "Ápice de la inmundicia"
+  },
+  "G3_12": {
+   "pt-BR": "Templo de Kopec",
+   "es": "Templo de Kopec"
+  },
+  "G3_14": {
+   "pt-BR": "Utzaal",
+   "es": "Utzaal"
+  },
+  "G3_15": {
+   "pt-BR": "Biblioteca de Kamasa",
+   "es": "Biblioteca de Kamasa"
+  },
+  "G3_16": {
+   "pt-BR": "Aggorat",
+   "es": "Aggorat"
+  },
+  "G3_17": {
+   "pt-BR": "As Câmaras Sombrias",
+   "es": "Las cámaras negras"
+  },
+  "G3_2_1": {
+   "pt-BR": "Terras Infestadas",
+   "es": "Yermo infestado"
+  },
+  "G3_2_2": {
+   "pt-BR": "As Hidrovias de Matlan",
+   "es": "Los canales de Matlan"
+  },
+  "G3_3": {
+   "pt-BR": "Ruínas da Selva",
+   "es": "Ruinas de la jungla"
+  },
+  "G3_4": {
+   "pt-BR": "As Criptas Venenosas",
+   "es": "Las criptas venenosas"
+  },
+  "G3_5": {
+   "pt-BR": "Pantanal Quimérico",
+   "es": "Humedales de las quimerinas"
+  },
+  "G3_6_1": {
+   "pt-BR": "Maquinário de Jiquani",
+   "es": "Taller de máquinas de Jiquani"
+  },
+  "G3_6_2": {
+   "pt-BR": "Santuário de Jiquani",
+   "es": "Santuario de Jiquani"
+  },
+  "G3_7": {
+   "pt-BR": "O Charco Azak",
+   "es": "El pantano de los azak"
+  },
+  "G3_8": {
+   "pt-BR": "A Cidade Submersa",
+   "es": "La ciudad sumergida"
+  },
+  "G3_9": {
+   "pt-BR": "O Cofre Derretido",
+   "es": "La cámara fundida"
+  },
+  "G3_town": {
+   "pt-BR": "Acampamento Zigurate",
+   "es": "Campamento del zigurat"
+  },
+  "G3_WorldMap": {
+   "pt-BR": "Ato 3",
+   "es": "Acto 3"
+  },
+  "G4_1_1": {
+   "pt-BR": "Ilha da Família",
+   "es": "Isla del clan"
+  },
+  "G4_1_2": {
+   "pt-BR": "Galerias Vulcânicas",
+   "es": "Madrigueras volcánicas"
+  },
+  "G4_10": {
+   "pt-BR": "A Excavação",
+   "es": "La excavación"
+  },
+  "G4_11_1a": {
+   "pt-BR": "Ngakanu",
+   "es": "Ngakanu"
+  },
+  "G4_11_1b": {
+   "pt-BR": "Ngakanu",
+   "es": "Ngakanu"
+  },
+  "G4_11_2": {
+   "pt-BR": "Coração da Tribo",
+   "es": "El corazón de la tribu"
+  },
+  "G4_12": {
+   "pt-BR": "WIP",
+   "es": "[DNT-UNUSED] Precursor Forge"
+  },
+  "G4_13": {
+   "pt-BR": "Ponto dos Saqueadores",
+   "es": "Punta del botín"
+  },
+  "G4_14": {
+   "pt-BR": "Enseada Salmoura Podre",
+   "es": "Cueva salmuera"
+  },
+  "G4_2_1": {
+   "pt-BR": "Baía Ancoreta",
+   "es": "Bahía de las anclas"
+  },
+  "G4_2_2": {
+   "pt-BR": "Fim da Jornada",
+   "es": "El final del viaje"
+  },
+  "G4_3_1": {
+   "pt-BR": "Ilha Whakapanu",
+   "es": "Isla Whakapanu"
+  },
+  "G4_3_2": {
+   "pt-BR": "Cavernas Cantoras",
+   "es": "Cavernas melodiosas"
+  },
+  "G4_4_1": {
+   "pt-BR": "Olho de Hinekora",
+   "es": "El ojo de Hinekora"
+  },
+  "G4_4_2": {
+   "pt-BR": "Salão dos Mortos",
+   "es": "Salones de los muertos"
+  },
+  "G4_4_3": {
+   "pt-BR": "Provação dos Ancestrais",
+   "es": "La prueba de los ancestros"
+  },
+  "G4_5_1": {
+   "pt-BR": "Prisão Abandonada",
+   "es": "Prisión abandonada"
+  },
+  "G4_5_2": {
+   "pt-BR": "Confinamento Solitário",
+   "es": "Confinamiento solitario"
+  },
+  "G4_6": {
+   "pt-BR": "Vahi Loa",
+   "es": "[DNT-UNUSED] Vahi Loa"
+  },
+  "G4_7": {
+   "pt-BR": "Ilha dos Peneireiros",
+   "es": "Isla de los alcaudones"
+  },
+  "G4_8a": {
+   "pt-BR": "Arastas",
+   "es": "Arastas"
+  },
+  "G4_8b": {
+   "pt-BR": "Arastas",
+   "es": "Arastas"
+  },
+  "G4_9_": {
+   "pt-BR": "Ilha da Decadência",
+   "es": "Isla de putrefacción"
+  },
+  "G4_town": {
+   "pt-BR": "Kingsmarch",
+   "es": "Marca del rey"
+  },
+  "G4_WorldMap": {
+   "pt-BR": "Ato 4",
+   "es": "Acto 4"
+  },
+  "G6_WorldMap": {
+   "pt-BR": "Interlúdio",
+   "es": "Interludio"
+  },
+  "P1_1": {
+   "pt-BR": "Glebas Queimadas",
+   "es": "Tierras de cultivo calcinadas"
+  },
+  "P1_2": {
+   "pt-BR": "Pedras de Serle",
+   "es": "Las piedras de Serle"
+  },
+  "P1_3": {
+   "pt-BR": "O Bosque Sable",
+   "es": "El bosque negro"
+  },
+  "P1_4": {
+   "pt-BR": "Holten",
+   "es": "Holten"
+  },
+  "P1_5": {
+   "pt-BR": "Forte dos Lobos",
+   "es": "Fuerte de los lobos"
+  },
+  "P1_6": {
+   "pt-BR": "Mansão Holten",
+   "es": "Finca de Holten"
+  },
+  "P1_Town": {
+   "pt-BR": "O Refúgio",
+   "es": "El refugio"
+  },
+  "P2_1": {
+   "pt-BR": "A Travessia Khari",
+   "es": "El cruce de Khari"
+  },
+  "P2_2": {
+   "pt-BR": "Lagoas de Khatal",
+   "es": "Estanques de Khatal"
+  },
+  "P2_3": {
+   "pt-BR": "Santuário Sel Khari",
+   "es": "Santuario de Sel Khari"
+  },
+  "P2_4": {
+   "pt-BR": "WIP",
+   "es": "[DNT-UNUSED] P2_4"
+  },
+  "P2_5": {
+   "pt-BR": "Os Portões Galai",
+   "es": "Las puertas de Galai"
+  },
+  "P2_6": {
+   "pt-BR": "Qimah",
+   "es": "Qimah"
+  },
+  "P2_7": {
+   "pt-BR": "Reservatório Qimah",
+   "es": "Reservorio de Qimah"
+  },
+  "P2_Town": {
+   "pt-BR": "O Bazar Khari",
+   "es": "El bazar de Khari"
+  },
+  "P3_1": {
+   "pt-BR": "Floresta das Cinzas",
+   "es": "Bosque ceniciento"
+  },
+  "P3_2": {
+   "pt-BR": "Aldeia Kriar",
+   "es": "Aldea de Kriar"
+  },
+  "P3_3": {
+   "pt-BR": "Lagoa Glacial",
+   "es": "Lago glacial"
+  },
+  "P3_4": {
+   "pt-BR": "Cavernas Uivantes",
+   "es": "Cavernas aulladoras"
+  },
+  "P3_5": {
+   "pt-BR": "Picos Kriar",
+   "es": "Las cumbres de Kriar"
+  },
+  "P3_6": {
+   "pt-BR": "Ravina Marcada",
+   "es": "Desfiladero erosionado"
+  },
+  "P3_7": {
+   "pt-BR": "O Cofre Cuachic",
+   "es": "La cámara Cuachic"
+  },
+  "P3_Town": {
+   "pt-BR": "A Clareira",
+   "es": "El claro"
+  }
+ },
+ "bosses": {
+  "Asinia, the Praetor's Consort": {
+   "pt-BR": "Asinia, a Consorte do Pretor",
+   "es": "Asinia, la consorte del pretor"
+  },
+  "Azarian, the Forsaken Son": {
+   "pt-BR": "Azarian, o Filho Esquecido",
+   "es": "Azarian, el Hijo abandonado"
+  },
+  "Balbala, the Traitor": {
+   "pt-BR": "Balbala, a Traidora",
+   "es": "Balbala, la Traidora"
+  },
+  "Beira of the Rotten Pack": {
+   "pt-BR": "Beira da Matilha Podre",
+   "es": "Beira, de la manada putrefacta"
+  },
+  "Benedictus, First Herald of Utopia": {
+   "pt-BR": "Benedictus, Arauto Primevo da Utopia",
+   "es": "Benedictus, Primer heraldo de Utopía"
+  },
+  "Blackjaw, the Remnant": {
+   "pt-BR": "Bocarra Negra, o Remanescente",
+   "es": "Quijada negra, el Remanente"
+  },
+  "Candlemass, the Living Rite": {
+   "pt-BR": "Candelário, o Ritual Vivo",
+   "es": "Cirio, el Ritual viviente"
+  },
+  "Captain Hartlin": {
+   "pt-BR": "Capitão Hartlin",
+   "es": "Capitán Hartlin"
+  },
+  "Count Geonor": {
+   "pt-BR": "Conde Geonor",
+   "es": "El conde Geonor"
+  },
+  "Diamora, Song of Death": {
+   "pt-BR": "Diamora, Canção da Morte",
+   "es": "Diamora, Canción de muerte"
+  },
+  "Doryani, Royal Thaumaturge": {
+   "pt-BR": "Doryani, o Taumaturgo Real",
+   "es": "Doryani, Taumaturgo real"
+  },
+  "Draven, the Eternal Praetor": {
+   "pt-BR": "Draven, o Pretor Eterno",
+   "es": "Draven, el Pretor eterno"
+  },
+  "Ekbab, Ancient Steed": {
+   "pt-BR": "Ekbab, Corcel Ancestral",
+   "es": "Ekbab, Montura ancestral"
+  },
+  "Ignagduk, the Bog Witch": {
+   "pt-BR": "Ignagduk, a Bruxa do Pântano",
+   "es": "Ignagduk, la Bruja del pantano"
+  },
+  "Jamanra, the Abomination": {
+   "pt-BR": "Jamanra, a Abominação",
+   "es": "Jamanra, la Abominación"
+  },
+  "Jamanra, the Risen King": {
+   "pt-BR": "Jamanra, o Rei Renascido",
+   "es": "Jamanra, el Rey ascendido"
+  },
+  "Kabala, Constrictor Queen": {
+   "pt-BR": "Kabala, Rainha Constritora",
+   "es": "Kabala, Reina constrictora"
+  },
+  "Ketzuli, High Priest of the Sun": {
+   "pt-BR": "Ketzuli, Sumo Sacerdote do Sol",
+   "es": "Ketzuli, Sumo sacerdote del sol"
+  },
+  "Krutog, Lord of Kin": {
+   "pt-BR": "Krutog, o Senhor da Família",
+   "es": "Krutog, Señor del clan"
+  },
+  "Lachlann of Endless Lament": {
+   "pt-BR": "Lachlann do Lamento Eterno",
+   "es": "Lachlann del lamento eterno"
+  },
+  "Lythara, the Wayward Spear": {
+   "pt-BR": "Lythara, a Lança Desgarrada",
+   "es": "Lythara, la lanza descarriada"
+  },
+  "Mektul, the Forgemaster": {
+   "pt-BR": "Mektul, o Mestre da Forja",
+   "es": "Mektul, el Maestro de la forja"
+  },
+  "Mighty Silverfist": {
+   "pt-BR": "Punho de Prata Poderoso",
+   "es": "Puñoplateado poderoso"
+  },
+  "Omniphobia, Fear Manifest": {
+   "pt-BR": "Omnifobia, Manifestação do Medo",
+   "es": "Omnifobia, Miedo manifiesto"
+  },
+  "Oswin, the Dread Warden": {
+   "pt-BR": "Oswin, o Vigilante Pavoroso",
+   "es": "Oswin, el Guardián de temor"
+  },
+  "Rathbreaker": {
+   "pt-BR": "Rompe-fortes",
+   "es": "Matajefes"
+  },
+  "Rootdredge": {
+   "pt-BR": "Dragaraiz",
+   "es": "Dregaraíces"
+  },
+  "Rudja, the Dread Engineer": {
+   "pt-BR": "Rudja, Engenheira Pavorosa",
+   "es": "Rudja, la Ingeniera del terror"
+  },
+  "Scourge of the Skies": {
+   "pt-BR": "Flagelo dos Céus",
+   "es": "El azote de los cielos"
+  },
+  "Tavakai, the Chieftain": {
+   "pt-BR": "Tavakai, o Caudilho",
+   "es": "Tavakai, el Jefe de guerra"
+  },
+  "The Abominable Yeti": {
+   "pt-BR": "O Abominável Yeti",
+   "es": "El abominable yeti"
+  },
+  "The Blind Beast": {
+   "pt-BR": "A Fera Cega",
+   "es": "La bestia ciega"
+  },
+  "The Bloated Miller": {
+   "pt-BR": "O Moleiro Inchado",
+   "es": "El molinero hinchado"
+  },
+  "The Brambleghast": {
+   "pt-BR": "O Sarça-espectral",
+   "es": "El Horror de espinas"
+  },
+  "The Crowbell": {
+   "pt-BR": "O Sinorvo",
+   "es": "El cuervo repicador"
+  },
+  "The Devourer": {
+   "pt-BR": "O Devorador",
+   "es": "El devorador"
+  },
+  "The Executioner": {
+   "pt-BR": "O Carrasco",
+   "es": "El verdugo"
+  },
+  "The Great White One": {
+   "pt-BR": "O Grande Branco",
+   "es": "El gran blanco"
+  },
+  "The King in the Mists": {
+   "pt-BR": "O Rei nas Brumas",
+   "es": "El Rey de las nieblas"
+  },
+  "The Prisoner": {
+   "pt-BR": "O Prisioneiro",
+   "es": "El prisionero"
+  },
+  "The Queen of Filth": {
+   "pt-BR": "A Rainha da Imundície",
+   "es": "La reina de la inmundicia"
+  },
+  "The Rotten Druid": {
+   "pt-BR": "O Druida Apodrecido",
+   "es": "El Druida putrefacto"
+  },
+  "The Rust King": {
+   "pt-BR": "O Rei da Ferrugem",
+   "es": "El rey del óxido"
+  },
+  "Tor Gul, the Defiler": {
+   "pt-BR": "Tor Gul, o Profanador",
+   "es": "Tor Gul, el Profanador"
+  },
+  "Torvian, Hand of the Saviour": {
+   "pt-BR": "Torvian, a Mão do Salvador",
+   "es": "Torvian, la Mano del Salvador"
+  },
+  "Viper Napuatzi": {
+   "pt-BR": "Víbora Napuatzi",
+   "es": "Napuatzi la Víbora"
+  },
+  "Xyclucian, the Chimera": {
+   "pt-BR": "Xyclucian, a Quimera",
+   "es": "Xyclucian, la Quimera"
+  },
+  "Yama the White": {
+   "pt-BR": "Yama, o Branco",
+   "es": "Yama, el Blanco"
+  },
+  "Zalmarath, the Colossus": {
+   "pt-BR": "Zalmarath, o Colosso",
+   "es": "Zalmarath, el Coloso"
+  },
+  "Zicoatl, Warden of the Core": {
+   "pt-BR": "Zicoatl, Guardião do Núcleo",
+   "es": "Zicoatl, Guardián del núcleo"
+  }
+ }
+}

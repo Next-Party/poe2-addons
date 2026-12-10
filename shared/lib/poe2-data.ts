@@ -47,6 +47,8 @@ export interface Zone {
   bossNames?: string[];
   /** Uma dica curta de rota, por idioma. */
   tip?: Partial<Record<"pt-BR" | "en" | "es", string>>;
+  /** O nome oficial da área e dos chefes em outro idioma, quando difere do inglês (tirado do cliente do jogo). */
+  i18n?: Partial<Record<"pt-BR" | "es", { name?: string; bossNames?: string[] }>>;
 }
 
 export interface ZonesFile {

@@ -1,6 +1,6 @@
 import { AddonShortcutRows } from "@shared/components/AddonShortcutRows";
 import { GggNotice } from "@shared/components/Poe2Bits";
-import { useT, type Translator } from "@shared/i18n";
+import { useLocale, useT, type Translator } from "@shared/i18n";
 import { useZones } from "@shared/lib/poe2-data";
 import { useNow } from "@shared/lib/use-now";
 import { Button } from "@shared/ui/Button";
@@ -24,8 +24,9 @@ const characterName = (t: Translator, character: Character, list: readonly Chara
  */
 export function CampaignInterface() {
   const t = useT();
+  const locale = useLocale();
   const { data, isError } = useZones();
-  const steps = useMemo(() => (data ? stepsOf(data) : []), [data]);
+  const steps = useMemo(() => (data ? stepsOf(data, locale) : []), [data, locale]);
   const { chars, active, update, select, add, rename, remove } = useCharacters();
   const progress = active.progress;
   const [skipOptional, setSkipOptional] = useSkipOptional();
