@@ -24,7 +24,8 @@
     "data": "node scripts/poe2-data.ts",
     "cx": "node server/cx-sync.ts",
     "tree": "node scripts/poe2-tree.ts",
-    "names": "node scripts/poe2-names.ts"
+    "names": "node scripts/poe2-names.ts",
+    "layouts": "node scripts/poe2-layouts.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.6",
