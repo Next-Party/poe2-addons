@@ -30,7 +30,11 @@ const KIND_NAMES: Partial<Record<ModLine["kind"], MessageKey>> = {
  * O item copiado: o nome na cor da raridade e, conforme o tipo, o valor do câmbio, os mods do waystone conferidos com
  * a lista de perigo (com o botão de marcar em cada um) ou a busca no site oficial. Serve ao painel e à interface.
  */
-export function ItemCard({ text, compact = false }: { text: string; compact?: boolean }) {
+/**
+ * `chart` e `stats` escolhem o gráfico do câmbio e os atributos do mapa (o painel deixa a pessoa escolher); sem eles,
+ * valem pelo `compact`.
+ */
+export function ItemCard({ text, compact = false, chart = !compact, stats = !compact }: { text: string; compact?: boolean; chart?: boolean; stats?: boolean }) {
   const t = useT();
   const item = useMemo(() => parseItem(text), [text]);
   const nameIndex = useNameIndex();
@@ -40,8 +44,8 @@ export function ItemCard({ text, compact = false }: { text: string; compact?: bo
   return (
     <div className={clsx("flex flex-col", compact ? "gap-1.5" : "gap-3")}>
       <ItemTitle item={item} />
-      {kind === "exchange" ? <ExchangeValue id={exchangeId!} item={item} compact={compact} /> : null}
-      {kind === "map" ? <MapMods item={item} compact={compact} /> : null}
+      {kind === "exchange" ? <ExchangeValue id={exchangeId!} item={item} chart={chart} /> : null}
+      {kind === "map" ? <MapMods item={item} showStats={stats} /> : null}
       {kind === "trade" ? <TradeInfo item={item} compact={compact} /> : null}
       {kind === "other" ? <p className="text-ink-400">{t("poe2.itemNoPrice")}</p> : null}
     </div>
@@ -61,7 +65,7 @@ function ItemTitle({ item }: { item: PoeItem }) {
   );
 }
 
-function ExchangeValue({ id, item, compact }: { id: string; item: PoeItem; compact: boolean }) {
+function ExchangeValue({ id, item, chart }: { id: string; item: PoeItem; chart: boolean }) {
   const t = useT();
   const format = useAmountFormat();
   const { league } = useLeague();
@@ -85,13 +89,13 @@ function ExchangeValue({ id, item, compact }: { id: string; item: PoeItem; compa
           {t("poe2.itemStackTotal", { count: format(count) })} <Price ex={summary.ex * count} divine={divine} className="font-semibold text-ink-100" />
         </p>
       ) : null}
-      {!compact ? <Sparkline values={summary.hist} width={260} height={40} label={t("poe2.cxChartLabel", { name: item.baseType })} /> : null}
+      {chart ? <Sparkline values={summary.hist} width={260} height={40} label={t("poe2.cxChartLabel", { name: item.baseType })} /> : null}
       <p className="text-[11px] text-ink-500">{t("poe2.itemExchangeNote", { league: file.league, count: format(summary.vol24) })}</p>
     </div>
   );
 }
 
-function MapMods({ item, compact }: { item: PoeItem; compact: boolean }) {
+function MapMods({ item, showStats }: { item: PoeItem; showStats: boolean }) {
   const t = useT();
   const { danger, toggle } = useDanger();
   const hits = dangerousMods(item.mods, danger);
@@ -103,7 +107,7 @@ function MapMods({ item, compact }: { item: PoeItem; compact: boolean }) {
           {hits.length > 0 ? t("poe2.mapDanger", { count: hits.length }) : t("poe2.mapSafe")}
         </p>
       ) : null}
-      {stats.length > 0 && !compact ? (
+      {stats.length > 0 && showStats ? (
         <p className="text-[11px] text-ink-400">{stats.map((name) => `${name}: ${item.properties[name]!.replace(/\s*\(augmented\)/, "")}`).join(" · ")}</p>
       ) : null}
       {item.mods.length === 0 ? <p className="text-ink-400">{item.identified ? t("poe2.mapNoMods") : t("poe2.mapUnidentified")}</p> : null}

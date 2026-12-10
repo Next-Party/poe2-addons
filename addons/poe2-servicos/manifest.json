@@ -14,7 +14,42 @@
       "position": {
         "x": 0.02,
         "y": 0.55
-      }
+      },
+      "settings": [
+        {
+          "id": "tipo",
+          "label": "Anúncios",
+          "type": "choice",
+          "default": "todos",
+          "options": [
+            {
+              "value": "todos",
+              "label": "Todos"
+            },
+            {
+              "value": "offer",
+              "label": "Ofertas",
+              "hint": "Quem está oferecendo um serviço."
+            },
+            {
+              "value": "want",
+              "label": "Pedidos",
+              "hint": "Quem está procurando um serviço."
+            }
+          ]
+        },
+        {
+          "id": "linhas",
+          "label": "Anúncios visíveis",
+          "type": "range",
+          "default": 6,
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "maxLabel": "Todos",
+          "hint": "Quantos aparecem de uma vez; o resto rola dentro do painel."
+        }
+      ]
     }
   ],
   "background": "background.html",

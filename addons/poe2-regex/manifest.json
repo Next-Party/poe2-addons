@@ -14,7 +14,34 @@
       "position": {
         "x": 0.5,
         "y": 0.2
-      }
+      },
+      "settings": [
+        {
+          "id": "linhas",
+          "label": "Regex visíveis",
+          "type": "range",
+          "default": 8,
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "maxLabel": "Todos",
+          "hint": "Quantos aparecem de uma vez; o resto rola dentro do painel."
+        },
+        {
+          "id": "texto",
+          "label": "O regex embaixo do nome",
+          "type": "toggle",
+          "default": true,
+          "section": "Em cada regex"
+        },
+        {
+          "id": "dica",
+          "label": "Dica de como colar",
+          "type": "toggle",
+          "default": true,
+          "section": "Em cima"
+        }
+      ]
     }
   ],
   "background": "background.html",
